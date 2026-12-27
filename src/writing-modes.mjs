@@ -31,15 +31,21 @@ export function starterModes(label) {
   return templates(label).map(({ name, instructions }) => ({ name, instructions }))
 }
 
-export function modeExample(language, style) {
+export function modeExamples(language, style) {
   if (language !== 'en' && language !== 'es') return
   // UI and dictation can use different languages. Never guess an example from a user-defined name.
   const index = templates((en, es) => [en, es]).findIndex(mode => mode.instructions.includes(style))
-  if (index < 0) return
   const spanish = language === 'es'
+  const raw = spanish ? 'hola Luis podrías revisar el contrato hoy gracias' : 'hey Luis can you check the contract today thanks'
+  const localized = templates((en, es) => spanish ? es : en)
+  if (index >= 0) return { raw, instructions: localized[index].instructions, samples: [localized[index]] }
+  // Contrast two formats for the same fictional sentence. Never use other saved modes or past dictations.
+  const formats = spanish
+    ? ['Escribe un mensaje breve.', 'Redacta un correo con saludo y despedida.']
+    : ['Write a short message.', 'Write an email with a greeting and a closing.']
   return {
-    raw: spanish ? 'hola Luis podrías revisar el contrato hoy gracias' : 'hey Luis can you check the contract today thanks',
-    ...templates((en, es) => spanish ? es : en)[index]
+    raw, instructions: style,
+    samples: formats.map((instructions, i) => ({ instructions, example: localized[i].example }))
   }
 }
 

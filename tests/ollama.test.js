@@ -144,7 +144,7 @@ test('a missing mode never sends the dictation or silently uses correction', asy
   assert.equal(calls, 0)
 })
 
-test('only unchanged starter modes get examples matching the dictation language', async () => {
+test('localized examples follow the dictation language and an edited mode always uses its own instructions', async () => {
   const { starterModes } = require('../src/writing-modes.mjs')
   const writingModes = starterModes((en, es) => es)
   const writingMode = 'Correo'
@@ -162,8 +162,16 @@ test('only unchanged starter modes get examples matching the dictation language'
   assert.equal(chats[2].length, 2)
   writingModes.find(mode => mode.name === writingMode).instructions = 'Escribe todo en mayúsculas.'
   await ai.improve('Ana', { ...options, language: 'es', writingModes, writingMode })
-  assert.equal(chats[3].length, 2)
-  assert.doesNotMatch(JSON.stringify(chats[3]), /Luis/)
+  assert.equal(chats[3].length, 6)
+  assert.match(chats[3].at(-1).content, /Escribe todo en mayúsculas\.\nTexto: Ana$/)
+  assert.doesNotMatch(JSON.stringify(chats[3]), /Redacta un correo breve|Hello Luis/)
+  assert.notEqual(chats[3][2].content, chats[3][4].content)
+  await ai.improve('Ana', { ...options, language: 'en', writingModes, writingMode })
+  assert.match(chats[4].at(-1).content, /Escribe todo en mayúsculas\.\nText: Ana$/)
+  assert.doesNotMatch(JSON.stringify(chats[4]), /Hola, Luis/)
+  await ai.improve('Ana', { ...options, language: 'auto', writingModes, writingMode })
+  assert.equal(chats[5].length, 2)
+  assert.doesNotMatch(JSON.stringify(chats[5]), /Luis/)
 })
 
 test('language-specific examples never mix languages or override automatic detection', async () => {
