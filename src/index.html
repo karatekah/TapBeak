@@ -120,6 +120,7 @@
           <button id="generalTab" type="button" role="tab" aria-controls="general" aria-selected="true">General</button>
           <button id="recognitionTab" type="button" role="tab" aria-controls="recognition" aria-selected="false" tabindex="-1"></button>
           <button id="textTab" type="button" role="tab" aria-controls="textSettings" aria-selected="false" tabindex="-1"></button>
+          <button id="dictionaryTab" type="button" role="tab" aria-controls="dictionary" aria-selected="false" tabindex="-1"></button>
         </div>
       </div>
       <div class="options" id="general" role="tabpanel" aria-labelledby="generalTab">
@@ -192,6 +193,33 @@
           <textarea id="instructions" rows="2" dir="auto" maxlength="500" spellcheck="false" aria-describedby="instructionsCount"></textarea>
         </div>
       </div>
+      <div id="dictionary" role="tabpanel" aria-labelledby="dictionaryTab" hidden>
+        <p id="dictionaryHelp"></p>
+        <div class="options">
+          <div class="ruleHead" aria-hidden="true">
+            <span id="heardTitle"></span>
+            <span id="writtenTitle"></span>
+          </div>
+          <div id="ruleList"></div>
+          <div class="ruleActions">
+            <button type="button" id="addRule">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>
+              <span></span>
+            </button>
+            <span id="ruleCount" role="status"></span>
+          </div>
+        </div>
+      </div>
+      <template id="ruleRow">
+        <div class="rule">
+          <input type="text" class="heard" dir="auto" autocomplete="off" spellcheck="false">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+          <input type="text" class="written" dir="auto" autocomplete="off" spellcheck="false">
+          <button type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5.5 6l1 15h11l1-15M10 10v7m4-7v7" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </template>
       <template id="modelRow">
         <div class="model">
           <label>

@@ -2,13 +2,14 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { models, languages } = require('./models')
 const { localName } = require('./ollama')
+const { parseRules } = require('./vocabulary.mjs')
 
 const modifiers = ['Control+Shift', 'Control+Alt', 'Alt+Shift']
 const keys = ['Space', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
   ...Array.from({ length: 11 }, (_, i) => 'F' + (i + 1))]
 const shortcuts = new Set(modifiers.flatMap(combo => keys.map(key => combo + '+' + key)))
 
-function preferences(values) {
+function preferences(values, dictionary = parseRules(values?.dictionary).rules || []) {
   const textModel = localName(values?.textModel) ? values.textModel : ''
   return {
     assistantShortcut: values?.assistantShortcut === true,
@@ -16,6 +17,7 @@ function preferences(values) {
     closeToTray: values?.closeToTray === true,
     model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
     language: languages.includes(values?.language) ? values.language : 'es',
+    dictionary,
     textModel,
     improveText: values?.improveText === true && Boolean(textModel),
     instructions: typeof values?.instructions === 'string' && values.instructions.length <= 500 &&
@@ -58,10 +60,14 @@ function readPreferences(file, locale) {
 
 function savePreferences(file, values) {
   const next = preferences(values)
+  writePreferences(file, next)
+  return next
+}
+
+function writePreferences(file, next) {
   const temporary = file + '.tmp'
   fs.writeFileSync(temporary, JSON.stringify(next, null, 2) + '\n')
   fs.renameSync(temporary, file)
-  return next
 }
 
 function openSettings(file, keyboard, toggle, assist, locale) {
@@ -76,7 +82,9 @@ function openSettings(file, keyboard, toggle, assist, locale) {
   }
 
   function save(values) {
-    const next = preferences(values)
+    const validation = parseRules(values.dictionary)
+    if (validation.error) return validation
+    const next = preferences(values, validation.rules)
     const changed = next.shortcut !== current.shortcut
     // Keep the working binding until both Windows and the profile accept the change.
     const acquired = Boolean((changed || !registered) && next.shortcut && keyboard.register(next.shortcut, toggle))
@@ -87,7 +95,7 @@ function openSettings(file, keyboard, toggle, assist, locale) {
       return { error: 'assistant' }
     }
     try {
-      savePreferences(file, next)
+      writePreferences(file, next)
     } catch (error) {
       if (acquired) keyboard.unregister(next.shortcut)
       if (enable) keyboard.unregister(combo)

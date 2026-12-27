@@ -279,6 +279,73 @@ select:disabled { color: var(--muted); background: var(--surface); }
 }
 
 #textSettings .option { padding-block: 7px; }
+#dictionaryHelp { color: var(--muted); font-size: 13px; margin: 3px 0 12px; }
+#dictionary .options { padding: 0; overflow: hidden; }
+.ruleHead, .rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+}
+.ruleHead {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--quiet);
+}
+#writtenTitle { grid-column: 3; }
+#ruleList {
+  max-height: clamp(98px, calc(100vh - 310px), 360px);
+  overflow: auto;
+  scroll-padding-block: 7px;
+}
+.rule + .rule { border-top: 1px solid var(--line); }
+.rule input {
+  font: inherit;
+  min-width: 0;
+  padding: 6px 8px;
+  color: inherit;
+  border: 1px solid #7a8999;
+  border-radius: 7px;
+  user-select: text;
+}
+.rule input::placeholder { color: #657383; }
+.rule input[aria-invalid] { border-color: var(--red); }
+.rule > svg {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  fill: none;
+}
+.rule button, #addRule {
+  background: transparent;
+  color: var(--muted);
+  border-radius: 7px;
+  min-height: 32px;
+}
+.rule button:hover { color: var(--red); background: #ffedf0; }
+.ruleActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#addRule { color: var(--accent); background: var(--tint); gap: 5px; padding: 4px 10px; }
+#addRule:hover:enabled { background: var(--hover); }
+#addRule:disabled { opacity: .55; }
+@media (max-width: 499px) {
+  [role="tab"] { padding-inline: 7px; }
+}
+@media (max-width: 459px) {
+  .settingsHeading h1 { position: absolute; clip-path: inset(50%); }
+  [role="tablist"] { flex: 1; flex-wrap: wrap; }
+  [role="tab"] { flex: auto; padding-inline: 4px; }
+  .ruleHead, .rule { gap: 4px; padding-inline: 8px; }
+  .ruleHead { font-size: 12px; }
+}
 #textSettings .field { padding-block: 5px 7px; }
 @media (max-height: 445px) {
   #textSettings .option { padding-block: 4px; }

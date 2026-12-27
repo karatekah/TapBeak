@@ -78,6 +78,26 @@ test('the first command selects the recognition model for the entire take', asyn
 
 const enhanced = { improveText: true, textModel: 'editor:latest' }
 
+test('personal vocabulary applies whole phrases once, before delivery, with a recoverable original', async () => {
+  const sent = []
+  const raw = 'Una TASA  de café. Tasa de interés. ¡Tap Beak! Tapita, C++, a.b y axb.'
+  const expected = 'Una taza de café. Tasa de interés. ¡TapBeak! Tapita, C plus plus, $& y axb.'
+  const input = { capture: async () => true, insert: async text => { sent.push(text); return true } }
+  const dictation = createDictation(input, async () => raw)
+  dictation.start(true, { dictionary: [
+    { heard: 'tap', written: 'click' },
+    { heard: 'tap beak', written: 'TapBeak' },
+    { heard: 'tapbeak', written: 'no cascade' },
+    { heard: 'tasa de café', written: 'taza de café' },
+    { heard: 'C++', written: 'C plus plus' },
+    { heard: 'a.b', written: '$&' }
+  ] })
+  const result = await dictation.finish()
+  assert.equal(result.text, expected)
+  assert.equal(result.original, raw)
+  assert.deepEqual(sent, [expected])
+})
+
 test('direct dictation and silence skip text processing entirely', async () => {
   let calls = 0
   const dictation = createDictation({}, async text => text, async () => { calls++ })
@@ -87,6 +107,29 @@ test('direct dictation and silence skip text processing entirely', async () => {
   dictation.start(false, enhanced)
   assert.deepEqual(await dictation.finish(''), { text: '' })
   assert.equal(calls, 0)
+})
+
+test('word boundaries include accents, digits and connectors, and the dictionary works without Ollama', async () => {
+  const settings = { ...enhanced, dictionary: [{ heard: 'café', written: 'Coffee' }] }
+  const raw = 'CAFÉ, café2, décafé, café_noir y cafe\u0301.'
+  const dictation = createDictation({}, async () => raw, async () => { throw new Error('offline') })
+  dictation.start(false, settings)
+  const result = await dictation.finish()
+  assert.equal(result.text, 'Coffee, café2, décafé, café_noir y Coffee.')
+  assert.equal(result.original, raw)
+  assert.equal(result.fallback, true)
+})
+
+test('vocabulary is applied to the AI result without losing the raw phrase', async () => {
+  const raw = 'eh tap beak'
+  const dictation = createDictation({}, async () => raw, async text => {
+    assert.equal(text, raw)
+    return 'Tap beak.'
+  })
+  dictation.start(false, { ...enhanced, dictionary: [{ heard: 'tap beak', written: 'TapBeak' }] })
+  const result = await dictation.finish()
+  assert.equal(result.text, 'TapBeak.')
+  assert.equal(result.original, raw)
 })
 
 test('only the new phrase goes to the selected editor and Windows receives its result once', async () => {

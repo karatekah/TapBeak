@@ -1,3 +1,5 @@
+const { applyRules } = require('./vocabulary.mjs')
+
 function createDictation(input, transcribe, improve) {
   let active
 
@@ -32,6 +34,13 @@ function createDictation(input, transcribe, improve) {
       } catch {
         result.fallback = true
       }
+    }
+    const written = applyRules(result.text, take?.options?.dictionary)
+    if (written !== result.text) {
+      result.text = written
+      result.dictionaryApplied = true
+      if (written !== text) result.original = text
+      else delete result.original
     }
     if (take?.target) {
       const sent = await take.target && active === take && await input.insert(result.text).catch(() => false)

@@ -212,6 +212,25 @@ test('assistant shortcut is opt-in and a conflict leaves dictation unchanged', t
   assert.deepEqual([...keys.active], ['Control+Shift+Space'])
 })
 
+test('local dictionary rules survive restart and reject ambiguous edits without losing saved rules', t => {
+  const file = profile(t)
+  const settings = openSettings(file, keyboard(), () => {})
+  assert.deepEqual(settings.get().dictionary, [])
+  const row = { heard: ' tap  beak ', written: ' TapBeak ', transcript: 'private draft' }
+  const expected = [{ heard: 'tap beak', written: 'TapBeak' }]
+  assert.deepEqual(settings.save({ ...settings.get(), dictionary: [row] }).dictionary, expected)
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /private draft/)
+  for (const invalid of [null, {}, { heard: 'TAP BEAK', written: 'Other' },
+    { heard: 'test', written: ' ' }, { heard: 'x', written: 'one\ntwo' }]) {
+    const rejected = settings.save({ ...settings.get(), dictionary: [row, invalid] })
+    assert.equal(rejected.error, 'dictionary')
+    assert.deepEqual(settings.get().dictionary, expected)
+  }
+  assert.deepEqual(readPreferences(file).dictionary, expected)
+  settings.save({ ...settings.get(), dictionary: [] })
+  assert.deepEqual(readPreferences(file).dictionary, [])
+})
+
 test('TapBeak reuses an existing SpeechToText profile and its device selection', t => {
   const root = path.dirname(profile(t))
   const legacy = path.join(root, 'SpeechToText')

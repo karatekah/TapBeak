@@ -1,6 +1,7 @@
 import { createRecognition } from './recognition.mjs'
 import { createTextSettings } from './text-settings.mjs'
 import { createGuide } from './guide.mjs'
+import { createDictionary } from './dictionary.mjs'
 
 export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
@@ -21,6 +22,7 @@ export function createSettings(label, onShortcut) {
   const recognition = createRecognition(label)
   const textSettings = createTextSettings(label)
   const guide = createGuide(label, () => showSettings(open, true))
+  const dictionary = createDictionary(label, error)
   const tabs = [...panel.querySelectorAll('[role="tab"]')]
   const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
@@ -117,6 +119,7 @@ export function createSettings(label, onShortcut) {
     assistantKey.checked = preferences.assistantShortcut
     recognition.reset(preferences)
     textSettings.reset(preferences)
+    dictionary.reset(preferences.dictionary)
     selectShortcut(preferences.shortcut)
     autoInsert.checked = preferences.autoInsert
     closeToTray.checked = preferences.closeToTray
@@ -137,6 +140,12 @@ export function createSettings(label, onShortcut) {
   })
   save.addEventListener('click', () => saveChanges(false))
   async function saveChanges(skip) {
+    const rules = dictionary.read()
+    if (rules.error) {
+      showTab(document.querySelector('#dictionaryTab'))
+      dictionary.report(rules)
+      return
+    }
     if (textSettings.enabled && !textSettings.model) {
       showTab(tabs[2])
       error.textContent = label('Choose a model or turn off Improve text.',
@@ -152,6 +161,7 @@ export function createSettings(label, onShortcut) {
         assistantShortcut: assistantKey.checked,
         model: recognition.model,
         language: recognition.language,
+        dictionary: rules.rules,
         textModel: textSettings.model,
         improveText: textSettings.enabled,
         instructions: textSettings.instructions,
@@ -159,6 +169,11 @@ export function createSettings(label, onShortcut) {
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked
       })
+      if (saved?.error === 'dictionary') {
+        showTab(document.querySelector('#dictionaryTab'))
+        dictionary.report(saved)
+        return
+      }
       if (saved?.error === 'assistant') {
         showTab(tabs[2])
         error.textContent = label('Assistant shortcut unavailable.', 'Atajo del asistente no disponible.')

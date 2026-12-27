@@ -24,6 +24,8 @@ const messages = {
   transcribing: label('Transcribing…', 'Transcribiendo…'),
   improving: label('Improving text…', 'Mejorando texto…'),
   improved: label('Text improved', 'Texto mejorado'),
+  dictionary: label('Dictionary applied', 'Diccionario aplicado'),
+  dictionaryFallback: label('AI unavailable. Dictionary applied.', 'Sin IA. Se aplicó el diccionario.'),
   fallback: label('Could not improve text. Original kept.', 'Sin mejora. Se conservó el original.'),
   sentOriginal: label('Original sent without edits', 'Original enviado sin mejorar'),
   manualOriginal: label('Original ready. Insertion unconfirmed.', 'Original listo. Inserción sin confirmar.'),
@@ -81,7 +83,7 @@ async function copyText(text, buttonLabel, reset = updateCopy) {
 copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
 copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 
-function render(phase, { text, error, cancelled, delivery, original, fallback, stream } = {}) {
+function render(phase, { text, error, cancelled, delivery, original, fallback, stream, dictionaryApplied } = {}) {
   settings.setBusy(phase !== 'idle')
   document.querySelector('#assistant').disabled = phase !== 'idle'
   const active = phase === 'recording'
@@ -96,8 +98,9 @@ function render(phase, { text, error, cancelled, delivery, original, fallback, s
   caption.textContent = active ? label('Stop', 'Detener') : label('Record', 'Grabar')
   const manual = delivery === 'manual'
   const warning = Boolean(error || manual || fallback)
-  const result = fallback ? (delivery ? delivery + 'Original' : 'fallback')
-    : delivery || (original ? 'improved' : phase)
+  let result = delivery || (original ? 'improved' : phase)
+  if (fallback) result = delivery ? delivery + 'Original' : 'fallback'
+  if (dictionaryApplied) result = delivery || (fallback ? 'dictionaryFallback' : 'dictionary')
   statusLine.classList.toggle('error', warning)
   statusLine.textContent = cancelled ? messages.cancelled : messages[error || result]
   const notice = manual ? label('Open TapBeak to copy the dictation.',
