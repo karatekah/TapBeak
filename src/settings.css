@@ -1,8 +1,7 @@
 [hidden] { display: none; }
 header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px); }
-#openSettings {
+#openSettings, #openHistory {
   app-region: no-drag;
-  margin-left: auto;
   gap: 6px;
   padding: 6px 10px;
   border-radius: 8px;
@@ -10,7 +9,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   background: transparent;
   font-size: 13px;
 }
-#openSettings:disabled { opacity: .55; }
+#openSettings:disabled, #openHistory:disabled { opacity: .55; }
 
 #settings {
   overflow: auto;
@@ -242,7 +241,7 @@ select:disabled { color: var(--muted); background: var(--surface); }
 }
 #saveSettings { color: white; background: var(--accent); }
 @media (hover: hover) {
-  :is(#openSettings, #cancelSettings):enabled:hover { background: var(--quiet); color: var(--ink); }
+  :is(#openSettings, #openHistory, #cancelSettings):enabled:hover { background: var(--quiet); color: var(--ink); }
   #saveSettings:enabled:hover { filter: brightness(.92); }
   #resetShortcut:hover { background: var(--hover); }
   [role="tab"]:hover { color: var(--accent); }

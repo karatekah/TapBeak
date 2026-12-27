@@ -8,11 +8,18 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="settings.css">
     <link rel="stylesheet" href="guide.css">
+    <link rel="stylesheet" href="history.css">
     <script type="module" src="renderer.js"></script>
   </head>
   <body>
     <header>
       <img src="tapbeak.svg" width="128" height="31" alt="TapBeak" draggable="false">
+      <button type="button" id="openHistory" disabled aria-haspopup="dialog" aria-controls="historyDialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2" stroke-linejoin="round"/>
+        </svg>
+        <span></span>
+      </button>
       <button type="button" id="openSettings" disabled aria-controls="settings">
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/>
@@ -65,7 +72,7 @@
             <span></span>
             <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5" stroke-linejoin="round"/></svg>
           </button>
-          <span id="privacy"></span>
+          <span id="privacy" role="status"></span>
         </div>
         <button id="assistant" type="button" aria-haspopup="dialog" disabled></button>
         <button id="copy" type="button" disabled>
@@ -77,6 +84,48 @@
         </button>
       </footer>
     </main>
+    <dialog id="historyDialog" aria-labelledby="historyTitle">
+      <div class="dialogHeading">
+        <h2 id="historyTitle"></h2>
+        <button type="button" id="closeHistory" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg>
+        </button>
+      </div>
+      <label class="option">
+        <span>
+          <strong id="historyLabel"></strong>
+          <small id="historyHelp"></small>
+        </span>
+        <input type="checkbox" role="switch" id="historyEnabled" disabled aria-labelledby="historyLabel" aria-describedby="historyHelp">
+      </label>
+      <p id="historyError" role="alert"></p>
+      <label id="historyFilter" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="historySearch" dir="auto" autocomplete="off" spellcheck="false" aria-controls="historyList">
+      </label>
+      <ul id="historyList"></ul>
+      <div class="historyFooter">
+        <p id="historyCount" role="status"></p>
+        <button id="clearHistory" type="button" aria-haspopup="dialog" hidden></button>
+      </div>
+    </dialog>
+    <template id="historyRow">
+      <li>
+        <p dir="auto"></p>
+        <button class="appendEntry" type="button"></button>
+        <button class="deleteEntry" type="button" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5.5 6l1 15h11l1-15M10 10v7m4-7v7" stroke-linejoin="round"/></svg>
+        </button>
+      </li>
+    </template>
+    <dialog id="confirmHistory" aria-labelledby="deleteTitle" aria-describedby="deleteHelp">
+      <div class="dialogHeading"><h2 id="deleteTitle"></h2></div>
+      <p id="deleteHelp"></p>
+      <div class="actions">
+        <button type="button" id="cancelDelete" autofocus></button>
+        <button type="button" id="confirmDelete"></button>
+      </div>
+    </dialog>
     <dialog id="assistantDialog" aria-labelledby="assistantTitle" aria-describedby="assistantStatus">
       <div class="dialogHeading">
         <h2 id="assistantTitle"></h2>

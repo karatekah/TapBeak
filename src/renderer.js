@@ -2,6 +2,7 @@ import { createRecording } from './recording.mjs'
 import { createAssistant } from './assistant.mjs'
 import { createSettings } from './settings.mjs'
 import { createOriginal } from './original.mjs'
+import { createHistoryDialog } from './history-dialog.mjs'
 
 const spanish = navigator.language.startsWith('es')
 const label = (english, spanishText) => spanish ? spanishText : english
@@ -50,7 +51,7 @@ const recovery = createOriginal(label, transcript, copyText)
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
 transcript.placeholder = label('Your transcript will appear here…', 'Tu transcripción aparecerá aquí…')
-document.querySelector('#privacy').textContent = label('Processed locally', 'Procesado en tu equipo')
+const historyDialog = createHistoryDialog(label, transcript)
 
 function updateCopy() {
   clearTimeout(copyTimer)
@@ -83,8 +84,9 @@ async function copyText(text, buttonLabel, reset = updateCopy) {
 copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
 copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 
-function render(phase, { text, error, cancelled, delivery, original, fallback, stream, dictionaryApplied } = {}) {
+function render(phase, { text, error, cancelled, delivery, original, fallback, stream, dictionaryApplied, historyError } = {}) {
   settings.setBusy(phase !== 'idle')
+  historyDialog.update(phase, text, historyError)
   document.querySelector('#assistant').disabled = phase !== 'idle'
   const active = phase === 'recording'
   if (document.activeElement === record) returnToRecord = true
@@ -126,13 +128,14 @@ const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
 window.dictation.onToggle(() => {
   if (settings.guide.configuring) return
-  if (!assistant.open) recording.toggle()
+  if (!assistant.open && !historyDialog.open) recording.toggle()
   else window.dictation.indicate('idle')
 })
 window.dictation.onCancel(recording.cancel)
 
 function updateShortcut(values, keys) {
   const { shortcut, registered } = values
+  historyDialog.configure(values)
   assistant.configure(values)
   if (values.packaged) {
     messages.setup = label('Missing engine. Reinstall TapBeak.', 'Falta el motor. Reinstala TapBeak.')
