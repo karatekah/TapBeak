@@ -2,12 +2,15 @@ import { createRecognition } from './recognition.mjs'
 import { createTextSettings } from './text-settings.mjs'
 import { createGuide } from './guide.mjs'
 import { createDictionary } from './dictionary.mjs'
+import { starterModes } from './writing-modes.mjs'
 
 export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
   const panel = document.querySelector('#settings')
   const open = document.querySelector('#openSettings')
   const quick = document.querySelector('#openRecognition')
+  const mode = document.querySelector('#quickMode')
+  mode.setAttribute('aria-label', label('Writing mode', 'Modo de escritura'))
   const cancel = document.querySelector('#cancelSettings')
   const save = document.querySelector('#saveSettings')
   const error = document.querySelector('#settingsError')
@@ -28,6 +31,7 @@ export function createSettings(label, onShortcut) {
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
   let preferences
   let busy = false
+  let switching = false
   let opener
 
   const title = label('Settings', 'Ajustes')
@@ -125,18 +129,65 @@ export function createSettings(label, onShortcut) {
     closeToTray.checked = preferences.closeToTray
     editor.hidden = open.hidden = true
     panel.hidden = false
-    showTab(opener === quick ? tabs[1] : tabs[0])
+    showTab(opener === quick ? tabs[1] : opener === mode ? tabs[2] : tabs[0])
     showInputs([], preferences.microphoneId)
     refreshInputs()
     if (setup) guide.setup()
     else if (opener === quick) tabs[1].focus()
+    else if (opener === mode) document.querySelector('#writingMode').focus()
     else modifiers.focus()
   }
   open.addEventListener('click', () => showSettings(open))
   quick.addEventListener('click', () => showSettings(quick))
+
+  function showModes(values) {
+    const modes = values.writingModes ?? starterModes(label)
+    mode.replaceChildren(new Option(label('Direct dictation', 'Dictado directo'), 'direct'),
+      new Option(label('Correction', 'Corrección'), 'mode:'))
+    for (const item of modes) mode.add(new Option(item.name, 'mode:' + item.name))
+    mode.add(new Option(label('Manage modes…', 'Gestionar modos…'), 'manage'))
+    mode.value = values.improveText ? 'mode:' + values.writingMode : 'direct'
+    mode.title = mode.selectedOptions[0].text
+    mode.disabled = busy || switching
+  }
+  mode.addEventListener('change', async () => {
+    const choice = mode.value
+    const improveText = choice !== 'direct'
+    const writingMode = improveText ? choice.slice(5) : preferences.writingMode
+    if (choice === 'manage' || (improveText && !preferences.textModel)) {
+      showModes(preferences)
+      showSettings(mode)
+      if (choice !== 'manage') {
+        document.querySelector('#writingMode').value = writingMode
+        const improve = document.querySelector('#improveText')
+        improve.click()
+        improve.focus()
+      }
+      return
+    }
+    switching = true
+    mode.disabled = open.disabled = quick.disabled = true
+    try {
+      const saved = await window.dictation.saveSettings({
+        ...preferences, improveText, writingMode,
+        writingModes: preferences.writingModes ?? starterModes(label)
+      })
+      if (!saved || saved.error) throw new Error('Mode not saved')
+      apply(saved)
+    } catch {
+      showModes(preferences)
+      showSettings(mode)
+      error.textContent = label('Could not switch modes. Check your settings.',
+        'No se pudo cambiar de modo. Revisa los ajustes.')
+    } finally {
+      switching = false
+      mode.disabled = open.disabled = quick.disabled = busy
+      if (panel.hidden && !busy && document.activeElement === document.body) mode.focus()
+    }
+  })
   cancel.addEventListener('click', () => guide.configuring ? saveChanges(true) : close())
   document.addEventListener('keydown', event => {
-    if (!panel.hidden && event.key === 'Escape' && !event.isComposing) cancel.click()
+    if (!panel.hidden && event.key === 'Escape' && !event.isComposing && !document.querySelector('dialog[open]')) cancel.click()
   })
   save.addEventListener('click', () => saveChanges(false))
   async function saveChanges(skip) {
@@ -164,11 +215,16 @@ export function createSettings(label, onShortcut) {
         dictionary: rules.rules,
         textModel: textSettings.model,
         improveText: textSettings.enabled,
-        instructions: textSettings.instructions,
+        ...textSettings.modes,
         autoInsert: autoInsert.checked,
         microphoneId: microphone.value,
         closeToTray: closeToTray.checked
       })
+      if (saved?.error === 'writingMode') {
+        showTab(tabs[2])
+        error.textContent = label('Check your writing modes.', 'Revisa tus modos de escritura.')
+        return
+      }
       if (saved?.error === 'dictionary') {
         showTab(document.querySelector('#dictionaryTab'))
         dictionary.report(saved)
@@ -206,6 +262,7 @@ export function createSettings(label, onShortcut) {
 
   function apply(values) {
     preferences = values
+    showModes(values)
     quick.querySelector('span').textContent = recognition.summary(values)
     document.querySelector('#transcript').lang = values.language === 'auto' ? '' : values.language
     onShortcut(values, keyNames(values.shortcut))
@@ -225,7 +282,7 @@ export function createSettings(label, onShortcut) {
     guide,
     setBusy(value) {
       busy = value
-      quick.disabled = open.disabled = busy || !preferences
+      mode.disabled = quick.disabled = open.disabled = busy || switching || !preferences
       if (busy && !panel.hidden) close()
     }
   }

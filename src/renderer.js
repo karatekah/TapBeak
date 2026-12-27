@@ -105,6 +105,9 @@ function render(phase, { text, error, cancelled, delivery, original, fallback, s
   if (dictionaryApplied) result = delivery || (fallback ? 'dictionaryFallback' : 'dictionary')
   statusLine.classList.toggle('error', warning)
   statusLine.textContent = cancelled ? messages.cancelled : messages[error || result]
+  if (manual && /[\r\n\u2028\u2029]/u.test(text)) {
+    statusLine.textContent = label('Multiline text ready to copy', 'Texto de varias líneas listo para copiar')
+  }
   const notice = manual ? label('Open TapBeak to copy the dictation.',
     'Abre TapBeak para copiar el dictado.') : statusLine.textContent
   window.dictation.indicate(warning ? 'error' : phase, notice)
@@ -128,7 +131,7 @@ const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
 window.dictation.onToggle(() => {
   if (settings.guide.configuring) return
-  if (!assistant.open && !historyDialog.open) recording.toggle()
+  if (!assistant.open && !historyDialog.open && !document.querySelector('#modeEditor').open) recording.toggle()
   else window.dictation.indicate('idle')
 })
 window.dictation.onCancel(recording.cancel)

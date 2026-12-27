@@ -126,9 +126,10 @@ function createOllama(request = fetch) {
     return edited.trim()
   }
 
-  function improve(text, { textModel, language, instructions, writingMode, writingModes }, cancel) {
+  async function improve(text, { textModel, language, instructions, writingMode, writingModes }, cancel) {
     if (writingMode) {
-      const selected = writingModes.find(mode => mode.name === writingMode)
+      const selected = writingModes?.find(mode => mode.name === writingMode)
+      if (!selected?.instructions) throw new Error('Writing mode unavailable')
       return complete(textModel, rewrite(text, language, selected.instructions), cancel, { multiline: true })
     }
     return complete(textModel, messages(text, language, instructions), cancel)

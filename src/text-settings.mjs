@@ -1,25 +1,20 @@
+import { createModeEditor } from './mode-editor.mjs'
+
 export function createTextSettings(label) {
   const improve = document.querySelector('#improveText')
   const model = document.querySelector('#textModel')
   const refresh = document.querySelector('#refreshModels')
   const status = document.querySelector('#textStatus')
-  const instructions = document.querySelector('#instructions')
-  const counter = document.querySelector('#instructionsCount')
+  const modes = createModeEditor(label)
   let revision = 0
 
   document.querySelector('#textTab').textContent = label('Text', 'Texto')
   document.querySelector('#improveTitle').textContent = label('Improve text', 'Mejorar texto')
   document.querySelector('#improveHelp').textContent = label(
-    'Fix grammar and punctuation and remove filler words.',
-    'Corrige la gramática y la puntuación y elimina muletillas.')
+    'Apply the selected writing mode to new dictations.',
+    'Aplica el modo elegido a los próximos dictados.')
   document.querySelector('#textModelLabel').textContent = label('Local Ollama model', 'Modelo local de Ollama')
   refresh.textContent = label('Find models', 'Buscar modelos')
-  document.querySelector('#instructionsLabel').textContent = label('Custom instructions', 'Instrucciones personalizadas')
-  instructions.placeholder = label('Optional. Keep acronyms in uppercase.', 'Opcional. Mantén las siglas en mayúsculas.')
-  function count() {
-    counter.textContent = instructions.value.length + ' / ' + instructions.maxLength
-  }
-  instructions.addEventListener('input', count)
   const hint = label('Start Ollama with a text model on this PC.',
     'Inicia Ollama con un modelo de texto en este equipo.')
 
@@ -63,14 +58,13 @@ export function createTextSettings(label) {
     reset(values) {
       revision++
       improve.checked = values.improveText
-      instructions.value = values.instructions
-      count()
+      modes.reset(values)
       refresh.disabled = false
       show([], values.textModel)
       status.textContent = values.textModel ? '' : hint
     },
     get enabled() { return improve.checked },
-    get instructions() { return instructions.value },
+    get modes() { return modes.values },
     get model() { return model.value }
   }
 }

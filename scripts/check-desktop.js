@@ -33,6 +33,16 @@ global.fetch = async (url, init) => {
   if (url.endsWith('/show')) return Response.json({ details: { format: 'gguf' }, capabilities: ['completion'] })
   if (url.endsWith('/chat')) {
     const chat = JSON.parse(init.body)
+    if (chat.messages.at(-1).content === raw) {
+      const system = chat.messages[0].content
+      const brief = system.includes('Use one sentence.')
+      assert.notEqual(brief, system.includes('Use a formal greeting.'))
+      assert.ok(!system.includes('Keep names intact.'))
+      edits++
+      const text = brief ? 'Hola, Ana.' : 'Estimada Ana:'
+      return Response.json({ done: true, done_reason: 'stop',
+        message: { role: 'assistant', content: JSON.stringify({ text }) } })
+    }
     const input = JSON.parse(chat.messages.at(-1).content)
     if (input.instruction) {
       task = input
@@ -88,7 +98,12 @@ async function check(window) {
   await run('refreshModels.click()')
   await until('!textModel.disabled && textModel.value === "editor:latest"')
   assert.equal(searches, 1)
+  await run('cancelSettings.click(); quickMode.selectedIndex = 3; quickMode.dispatchEvent(new Event("change"))')
+  await until('!textSettings.hidden && !textModel.disabled')
+  assert.ok(await run('!settings.hidden && improveText.checked && writingMode.selectedIndex === 2'))
+  assert.equal(searches, 2)
   await run('cancelSettings.click(); openSettings.click(); textTab.click()')
+  assert.ok(await run('!improveText.checked && quickMode.value === "direct"'))
   assert.equal(await run('textModel.value'), '')
   await run('refreshModels.click()')
   await until('!textModel.disabled')
@@ -109,7 +124,7 @@ async function check(window) {
   assert.equal(await run('window.dictation.getSettings().then(p => p.model)'), 'base')
   assert.equal(await run('language.value'), 'es')
   await run('recognitionTab.click(); models.querySelector("input:enabled").click(); language.value = "auto"; generalTab.click()')
-  await run('textTab.click(); improveText.click(); instructions.value = "Keep names intact."')
+  await run('textTab.click(); improveText.click(); editMode.click(); instructions.value = "Keep names intact."; saveMode.click()')
   await until('!textModel.disabled')
   await run('generalTab.click()')
   await until('microphone.length > 1')
@@ -124,7 +139,9 @@ async function check(window) {
   await run('openRecognition.click()')
   assert.equal(await run('textModel.value'), 'editor:latest')
   assert.equal(await run('improveText.checked'), true)
+  await run('textTab.click(); editMode.click()')
   assert.equal(await run('instructions.value'), 'Keep names intact.')
+  await run('cancelMode.click(); recognitionTab.click()')
   await until('microphone.selectedIndex === 1 && closeToTray.checked')
   assert.equal(await run('recognition.hidden'), false)
   assert.equal(await run('language.value'), 'auto')
@@ -132,6 +149,7 @@ async function check(window) {
   assert.ok(await run('models.querySelector("input:checked").closest(".model").querySelector("button").hidden'))
   await run('cancelSettings.click(); record.click()')
   await until('record.classList.contains("recording") && openSettings.disabled')
+  assert.ok(await run('quickMode.disabled'))
   window.close()
   const indicator = BrowserWindow.getAllWindows().find(other => other !== window)
   assert.ok(indicator.isVisible() && !window.isVisible())
@@ -277,6 +295,48 @@ async function check(window) {
   assert.equal(fs.existsSync(historyFile), false)
   assert.ok(await run('!historyEnabled.checked && transcript.value.endsWith("Plan de mañana")'))
   console.log('PASS history search, append, cancel deletion, remove and clear while paused')
+  await run('closeHistory.click(); openSettings.click(); textTab.click()')
+  assert.equal(await run('writingMode.options.length'), 4)
+  await run('newMode.click(); modeName.value = "Nota"; instructions.value = "Draft"; saveMode.click()')
+  await run('newMode.click(); modeName.value = " nota "; instructions.value = "Duplicate"; saveMode.click()')
+  assert.ok(await run('modeEditor.open && modeName.getAttribute("aria-invalid") === "true"'))
+  await run('modeName.value = "Carta"; instructions.value = "Draft"; saveMode.click()')
+  await run('editMode.click(); instructions.value = "Use a formal greeting."; saveMode.click()')
+  await run('writingMode.value = "Nota"; editMode.click(); instructions.value = "Use one sentence."; saveMode.click()')
+  await run('improveText.click(); saveSettings.click()')
+  await until('settings.hidden')
+  assert.equal(await run('quickMode.value'), 'mode:Nota')
+  raw = 'hola Ana'
+  const before = await run('transcript.value')
+  await dictate()
+  assert.equal(await run('transcript.value'), before + '\nHola, Ana.')
+  await run('showOriginal.click(); restoreOriginal.click()')
+  assert.equal(await run('transcript.value'), before + '\n' + raw)
+  async function changeMode(mode) {
+    await run('quickMode.value = ' + JSON.stringify(mode) + '; quickMode.dispatchEvent(new Event("change"))')
+    await until('!quickMode.disabled')
+    assert.equal(await run('quickMode.value'), mode)
+  }
+  await changeMode('mode:Carta')
+  await dictate()
+  assert.ok(await run('transcript.value.endsWith("Estimada Ana:")'))
+  offline = true
+  await dictate()
+  assert.ok(await run('transcript.value.endsWith("hola Ana") && showOriginal.hidden'))
+  assert.match(await run('document.querySelector("#status").textContent'), /original/i)
+  offline = false
+  await changeMode('direct')
+  const prior = edits
+  await dictate()
+  assert.equal(edits, prior)
+  assert.ok(await run('transcript.value.endsWith("hola Ana")'))
+  await run('openSettings.click(); textTab.click(); editMode.click(); removeMode.click(); removeMode.click(); cancelSettings.click()')
+  assert.ok(await run('Array.from(quickMode.options).some(o => o.value === "mode:Carta")'))
+  await run('openSettings.click(); textTab.click(); editMode.click(); removeMode.click(); removeMode.click(); saveSettings.click()')
+  await until('settings.hidden')
+  assert.ok(await run('!Array.from(quickMode.options).some(o => o.value === "mode:Carta")'))
+  assert.equal(fs.existsSync(historyFile), false)
+  console.log('PASS writing mode creation, validation, editing, switching, original, offline fallback, direct and deletion')
   console.log('PASS dictionary validation, create, edit, cancel, remove and original recovery')
   console.log('PASS assistant shortcut, selection, edit, discard, offline retry and append')
   console.log('PASS settings, tray, cancellation, local edits, recovery, offline fallback and direct dictation')

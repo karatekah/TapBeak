@@ -350,6 +350,5 @@ select:disabled { color: var(--muted); background: var(--surface); }
   #textSettings .option { padding-block: 4px; }
   #textSettings .field { padding-block: 3px; }
   #textSettings .option small { font-size: 12px; }
-  #textSettings #instructions { line-height: 1.25; }
   #textSettings #refreshModels { padding: 5px 9px; }
 }

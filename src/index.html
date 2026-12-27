@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="settings.css">
     <link rel="stylesheet" href="guide.css">
     <link rel="stylesheet" href="history.css">
+    <link rel="stylesheet" href="writing.css">
     <script type="module" src="renderer.js"></script>
   </head>
   <body>
@@ -35,6 +36,9 @@
           <span class="step">2 / 2</span>
         </div>
         <p id="practiceHelp"></p>
+      </div>
+      <div class="modeBar">
+        <select id="quickMode" disabled></select>
       </div>
       <div class="controls">
         <button id="record" type="button" aria-describedby="status">
@@ -155,6 +159,25 @@
         <button type="button" id="restoreOriginal"></button>
       </div>
     </dialog>
+    <dialog id="modeEditor" aria-labelledby="modeTitle" aria-describedby="modeHelp">
+      <div class="dialogHeading"><h2 id="modeTitle"></h2></div>
+      <p id="modeHelp"></p>
+      <div class="field" id="modeNameField">
+        <label for="modeName" id="modeNameLabel"></label>
+        <input type="text" id="modeName" dir="auto" autocomplete="off" required>
+      </div>
+      <div class="field instructionsField">
+        <label for="instructions" id="instructionsLabel"></label>
+        <span id="instructionsCount"></span>
+        <textarea id="instructions" rows="4" dir="auto" maxlength="500" spellcheck="false" aria-describedby="instructionsCount"></textarea>
+      </div>
+      <p role="alert" id="modeError"></p>
+      <div class="actions">
+        <button type="button" id="removeMode"></button>
+        <button type="button" id="cancelMode"></button>
+        <button type="button" id="saveMode"></button>
+      </div>
+    </dialog>
     <main id="settings" hidden aria-labelledby="settingsTitle">
       <div id="welcome" hidden>
         <div class="stepHeading">
@@ -236,10 +259,16 @@
           <strong id="assistantKeyLabel"></strong>
           <input type="checkbox" role="switch" id="assistantKey">
         </label>
-        <div class="field instructionsField">
-          <label for="instructions" id="instructionsLabel"></label>
-          <span id="instructionsCount"></span>
-          <textarea id="instructions" rows="2" dir="auto" maxlength="500" spellcheck="false" aria-describedby="instructionsCount"></textarea>
+        <div class="field" id="modeField">
+          <label for="writingMode" id="writingModeLabel"></label>
+          <div class="combination">
+            <select id="writingMode"></select>
+            <button type="button" id="editMode" aria-haspopup="dialog"></button>
+            <button type="button" id="newMode" aria-haspopup="dialog">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>
+              <span></span>
+            </button>
+          </div>
         </div>
       </div>
       <div id="dictionary" role="tabpanel" aria-labelledby="dictionaryTab" hidden>

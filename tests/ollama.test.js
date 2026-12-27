@@ -135,6 +135,15 @@ test('two modes can rewrite the same phrase without sharing instructions or mode
   assert.ok(requests.every(request => request.includes(raw)))
 })
 
+test('a missing mode never sends the dictation or silently uses correction', async () => {
+  let calls = 0
+  const ai = createOllama(async () => { calls++ })
+  for (const writingModes of [undefined, []]) {
+    await assert.rejects(ai.improve('Private', { ...options, writingModes, writingMode: 'Missing' }), /mode/i)
+  }
+  assert.equal(calls, 0)
+})
+
 test('only unchanged starter modes get examples matching the dictation language', async () => {
   const { starterModes } = require('../src/writing-modes.mjs')
   const writingModes = starterModes((en, es) => es)
