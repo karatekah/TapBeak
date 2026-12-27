@@ -43,6 +43,24 @@ function keyboard() {
   }
 }
 
+test('only an explicit history choice survives settings edits and restarts', t => {
+  const file = profile(t)
+  assert.equal(readPreferences(file).historyEnabled, false)
+  for (const old of [{ shortcut: '' }, { historyEnabled: 'true' }]) {
+    fs.writeFileSync(file, JSON.stringify(old))
+    assert.equal(readPreferences(file).historyEnabled, false)
+  }
+  const load = () => openSettings(file, keyboard(), () => {})
+  const settings = load()
+  const initial = settings.get()
+  settings.setHistoryEnabled(true)
+  settings.save({ ...initial, language: 'fr' })
+  assert.equal(load().get().historyEnabled, true)
+  load().setHistoryEnabled(false)
+  assert.equal(load().get().historyEnabled, false)
+  assert.equal(load().get().language, 'fr')
+})
+
 test('a new global shortcut replaces the old one and survives restart', t => {
   const file = profile(t)
   const keys = keyboard()

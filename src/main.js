@@ -1,9 +1,10 @@
-const { app, BrowserWindow, clipboard, globalShortcut, Menu, screen } = require('electron')
+const { app, BrowserWindow, clipboard, globalShortcut, Menu, safeStorage, screen } = require('electron')
 const path = require('node:path')
 const { checkRecognition, transcribe } = require('./transcriber')
 const { library, languages } = require('./models')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
+const { openHistory, historyLimit } = require('./history')
 const { createOllama } = require('./ollama')
 const { selectProfile, openSettings, modifiers, keys } = require('./preferences')
 const { attachTray } = require('./tray')
@@ -60,10 +61,11 @@ async function start() {
 
   const input = openInput()
   const ollama = createOllama()
+  const history = openHistory(path.join(app.getPath('userData'), 'history.bin'), safeStorage)
   const dictation = createDictation(input, transcribe, (text, options, signal) => {
     page.send('dictation:improving')
     return ollama.improve(text, options, signal)
-  })
+  }, history)
   const preferencesFile = path.join(app.getPath('userData'), 'preferences.json')
   page.ipc.handle('dictation:transcribe', (_, samples) => dictation.finish(samples))
   page.ipc.handle('dictation:copy', (_, text) => {
@@ -153,8 +155,17 @@ async function start() {
   }))
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
-  page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages,
+  page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages, historyLimit,
     packaged: app.isPackaged, configure: app.isPackaged && process.argv.includes('--configure') }))
+  page.ipc.handle('history:enable', async (_, enabled) => {
+    if (enabled && !await safeStorage.isAsyncEncryptionAvailable()) {
+      throw new Error('History protection unavailable')
+    }
+    return settings.setHistoryEnabled(enabled)
+  })
+  page.ipc.handle('history:list', () => history.list())
+  page.ipc.handle('history:remove', (_, id) => history.remove(id))
+  page.ipc.handle('history:clear', () => history.clear())
   page.ipc.handle('settings:save', async (_, values) => {
     if (values.model !== settings.get().model && !await library.installed(values.model)) {
       return { error: 'model' }

@@ -1,6 +1,6 @@
 const { applyRules } = require('./vocabulary.mjs')
 
-function createDictation(input, transcribe, improve) {
+function createDictation(input, transcribe, improve, history) {
   let active
 
   // The first command owns the destination and settings until the take ends.
@@ -45,6 +45,14 @@ function createDictation(input, transcribe, improve) {
     if (take?.target) {
       const sent = await take.target && active === take && await input.insert(result.text).catch(() => false)
       result.delivery = sent ? 'sent' : 'manual'
+    }
+    if (take?.options?.historyEnabled && active === take && result.text.trim()) {
+      try {
+        await history.append(result.text)
+      } catch {
+        // The editor and delivery status must survive a storage failure.
+        result.historyError = true
+      }
     }
     return result
   }

@@ -15,6 +15,7 @@ function preferences(values, dictionary = parseRules(values?.dictionary).rules |
     assistantShortcut: values?.assistantShortcut === true,
     autoInsert: values?.autoInsert === true,
     closeToTray: values?.closeToTray === true,
+    historyEnabled: values?.historyEnabled === true,
     model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
     language: languages.includes(values?.language) ? values.language : 'es',
     dictionary,
@@ -84,7 +85,8 @@ function openSettings(file, keyboard, toggle, assist, locale) {
   function save(values) {
     const validation = parseRules(values.dictionary)
     if (validation.error) return validation
-    const next = preferences(values, validation.rules)
+    // Only the history dialog can change consent, never a stale settings form.
+    const next = preferences({ ...values, historyEnabled: current.historyEnabled }, validation.rules)
     const changed = next.shortcut !== current.shortcut
     // Keep the working binding until both Windows and the profile accept the change.
     const acquired = Boolean((changed || !registered) && next.shortcut && keyboard.register(next.shortcut, toggle))
@@ -109,7 +111,13 @@ function openSettings(file, keyboard, toggle, assist, locale) {
     return get()
   }
 
-  return { get, save }
+  function setHistoryEnabled(enabled) {
+    if (typeof enabled !== 'boolean' || current.firstRun) throw new Error('Invalid history choice')
+    current = savePreferences(file, { ...current, historyEnabled: enabled })
+    return current.historyEnabled
+  }
+
+  return { get, save, setHistoryEnabled }
 }
 
 module.exports = { selectProfile, readPreferences, savePreferences, openSettings, modifiers, keys }
