@@ -16,7 +16,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 **[Descargar el instalador estable y su SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Diccionario](#diccionario-personal) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-Esta guía corresponde a la v1.0.3. Comprueba tu versión antes de empezar. El primer dictado guiado está disponible desde la v1.0.1, el diccionario desde la v1.0.2 y el historial desde la v1.0.3.
+Esta guía corresponde a la v1.0.4. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3 y los modos de escritura desde la v1.0.4.
 
 1. Descarga el instalador de Windows y su archivo `.exe.sha256` desde [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). Si compilaste la aplicación, encontrarás ambos archivos en `dist/`.
 2. Comprueba la descarga con PowerShell desde la carpeta de descargas. El instalador no está firmado. Compara el valor con el publicado antes de abrirlo.
@@ -82,7 +82,7 @@ Los perfiles nuevos empiezan con una guía de dos pasos. Al actualizar, TapBeak 
 Para cancelar, pulsa **Cancelar** en el indicador o **Esc** en TapBeak. Para dictar solo en el editor, inicia con **Grabar** o usa el atajo con la ventana de TapBeak activa.
 
 <p align="center">
-  <img src="../assets/dictation-es.png" width="460" alt="TapBeak con una transcripción lista para editar y copiar" />
+  <img src="../assets/dictation-es.png" width="460" alt="Editor de TapBeak con Dictado directo seleccionado y una frase lista para copiar" />
 </p>
 
 Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritura, TapBeak conserva el texto. Antes de editarlo, pulsa **Copiar último dictado** para recuperar solo la frase nueva. **Copiar** siempre copia todo el editor. Revisa el destino antes de pegar porque algunas aplicaciones ignoran la entrada automática.
@@ -153,25 +153,33 @@ El diccionario funciona sin conexión y sin Ollama. Busca palabras y frases comp
 
 ### Texto
 
-**Mejorar texto** viene desactivado. Al activarlo, un modelo local corrige la gramática y la puntuación y elimina muletillas antes de que la frase llegue al editor o al campo activo.
+**Dictado directo** es el modo inicial. Usa Whisper y tu diccionario personal sin llamar a Ollama. El selector que aparece encima de **Grabar** cambia el modo de los próximos dictados y conserva el borrador actual.
 
-1. Inicia una versión reciente de [Ollama para Windows](https://ollama.com/download/windows). Descarga un modelo de chat local. Por ejemplo, ejecuta `ollama pull qwen2.5:0.5b` en PowerShell con conexión a internet.
-2. Abre **Ajustes → Texto** y activa **Mejorar texto**. Usa **Buscar modelos** para actualizar la lista. Elige un modelo GGUF local y pulsa **Guardar**. Esta elección es independiente de Whisper.
-3. Prueba primero con **Grabar** para revisar el resultado. Si falta el modelo, la respuesta no es válida o la mejora tarda más de 15 segundos, la aplicación aplica el diccionario directamente a la transcripción original. Desactiva **Mejorar texto** para volver al dictado directo.
-
-Usa **Instrucciones personalizadas** para indicar el estilo que prefieres. Por ejemplo, «Conserva los nombres de los productos». La aplicación guarda hasta 500 caracteres en tu perfil de Windows. Para eliminar las instrucciones, vacía el campo y guarda los cambios. Los modelos pequeños pueden ignorar indicaciones de mayúsculas o tono y cambiar el sentido de una frase. Revisa los textos importantes.
+1. Inicia [Ollama para Windows](https://ollama.com/download/windows) con un modelo de chat local. Para descargar un modelo pequeño, ejecuta `ollama pull qwen2.5:0.5b` en PowerShell con conexión a internet.
+2. Elige **Mensaje breve**, **Correo** o **Formal** encima de **Grabar**. Si aún no has configurado un modelo, TapBeak abre **Ajustes → Texto**. Elige un modelo local, deja **Mejorar texto** activado y pulsa **Guardar**. **Buscar modelos** actualiza la lista.
+3. Prueba primero con **Grabar**. Los modelos pequeños pueden ignorar indicaciones, omitir un plazo o cambiar quién realiza una acción. Revisa el sentido, los nombres y las cifras. Si el resultado ocupa varias líneas, TapBeak lo deja en el editor para que lo copies. Así se evita que un salto de línea envíe un mensaje en otra aplicación.
 
 <p align="center">
-  <img src="../assets/text-es.png" width="460" alt="Ajustes de texto con un modelo local de Ollama e instrucciones personalizadas" />
+  <img src="../assets/text-es.png" width="360" alt="Ajustes de texto con un modelo local de Ollama y el modo Correo seleccionado" />
+  <img src="../assets/mode-es.png" width="360" alt="Edición del nombre y las instrucciones del modo Correo" />
 </p>
 
-Si la corrección cambia la última frase, pulsa **Ver original**. **Copiar original** copia la frase sin modificar. **Restaurar** sustituye solo esa frase en TapBeak. El texto que ya recibió otra aplicación queda intacto. Si editas el borrador, aún puedes copiar el original. El siguiente dictado con texto o el cierre completo de la aplicación lo borra de la memoria.
+#### Modos de escritura
+
+Elige **Gestionar modos…** encima de **Grabar** o abre **Ajustes → Texto**. Pulsa **Nuevo**, ponle un nombre al estilo y describe el resultado que buscas. Por ejemplo, para un modo «Informe de equipo» puedes escribir «Resume el avance en una frase y el siguiente paso en otra. Conserva los nombres de los proyectos».
+
+- Para modificar un modo, pulsa **Editar**. Para borrarlo, pulsa **Eliminar** y confirma. Al terminar de editar, pulsa **Listo** y luego **Guardar** en Ajustes. **Cancelar** en Ajustes descarta los cambios pendientes.
+- Tu perfil local de Windows admite hasta 20 modos con nombre, incluidos los tres estilos iniciales que puedes editar. Cada nombre admite 40 caracteres y cada instrucción, 500.
+- **Corrección** corrige la gramática y la puntuación y elimina muletillas. Conserva las instrucciones personalizadas que usabas antes de actualizar. Pulsa **Editar** para cambiarlas o borrarlas.
+- Entre grabaciones puedes volver a **Dictado directo**. Tus modos y el modelo quedan disponibles.
+
+Si Ollama falla, tarda más de 15 segundos o devuelve una respuesta inválida, TapBeak aplica el diccionario a la transcripción original. Si un modo o una regla cambia la última frase, pulsa **Ver original**. **Restaurar** sustituye solo esa frase en TapBeak. El texto que ya recibió otra aplicación queda intacto. Si editaste el borrador, usa **Copiar original**. Incluso con el historial apagado, el original se conserva en memoria hasta el siguiente dictado con texto o hasta que cierres la aplicación por completo.
 
 <p align="center">
   <img src="../assets/original-es.png" width="460" alt="Dictado original con los botones Copiar original y Restaurar" />
 </p>
 
-TapBeak solo contacta con Ollama en `127.0.0.1:11434`. Solicita la ejecución local mediante `:local` y comprueba el modelo antes de enviarle la nueva frase y las instrucciones opcionales. En la corrección automática, el audio y el texto previo del editor quedan fuera de la solicitud. Si siempre recibes el original, comprueba que Ollama esté abierto, actualízalo y vuelve a elegir un modelo de chat local. La corrección de texto se probó con Ollama 0.40.25.
+TapBeak se conecta a Ollama en `127.0.0.1:11434`, solicita la ejecución local con `:local` y comprueba el modelo antes de enviarle la frase nueva y las instrucciones elegidas. Si eliges español o inglés como idioma de dictado, TapBeak incluye ejemplos fijos en ese idioma. El audio, los borradores anteriores, el historial y los demás modos quedan fuera de la solicitud.
 
 ### Asistente de IA
 
@@ -202,7 +210,7 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 ## Compilar el instalador de Windows
 
-Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para probar la transcripción y el historial durante cuatro arranques, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
+Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para probar la transcripción, los modos guardados y el historial durante cuatro arranques, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
 
 Después de las pruebas, ejecuta `npm run release:prepare`. Verifica los enlaces locales y la suma del instalador y prepara las notas bilingües para GitHub en `dist/` sin publicar.
 
@@ -212,7 +220,7 @@ En Windows, `npm start` compila el componente de entrada con el compilador de .N
 
 Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
-Ejecuta `npm run test:desktop` para comprobar la guía en dos idiomas, el medidor, la edición de reglas, la búsqueda y el borrado del historial, la voz del asistente, la selección, la edición, el descarte, el reintento, los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
+Ejecuta `npm run test:desktop` para probar la guía en dos idiomas, el micrófono, los ajustes, la bandeja, la cancelación, el diccionario, el historial y el asistente. También comprueba la creación y edición de dos modos, su aplicación al mismo dictado, la recuperación del original, el fallo de Ollama y la vuelta al dictado directo. Usa un perfil independiente, micrófonos simulados y un proveedor de prueba.
 
 Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde TapBeak.
 

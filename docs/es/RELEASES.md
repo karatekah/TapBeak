@@ -1,24 +1,44 @@
-# TapBeak 1.0.3 para Windows
+# TapBeak 1.0.4 para Windows
 
 [English](../RELEASES.md)
 
-## Historial local opcional
+## Modos de escritura con IA
+
+Elige **Mensaje breve**, **Correo** o **Formal** encima de **Grabar**. TapBeak usará tu modelo local de Ollama para redactar el próximo dictado. En **Gestionar modos…** puedes editar estos estilos o crear los tuyos. **Corrección** conserva las instrucciones que guardaste en versiones anteriores.
+
+**Dictado directo** funciona sin Ollama y mantiene activo el diccionario personal. Si el modelo falla, TapBeak conserva la transcripción y aplica el diccionario. **Ver original** permite recuperar la última frase modificada incluso con el historial apagado. Los resultados con saltos de línea quedan en el editor para que los copies.
+
+## Instalación y actualización
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Modos de escritura](README.md#texto)
+
+Cierra TapBeak desde la bandeja antes de actualizar. Comprueba el SHA-256 antes de abrir el instalador sin firma digital para Windows 11 x64. Incluye Whisper Base. Para los modos con IA necesitas un modelo local de Ollama por separado.
+
+## Validación
+
+Pasaron las 68 pruebas automáticas y las 14 comprobaciones de escritura en Windows. Probamos los controles en español e inglés, comparamos estilos con Qwen2.5 0.5B en Ollama y recuperamos el original tras simular una desconexión. La actualización aislada desde la v1.0.3 conservó las instrucciones anteriores y el modo nuevo siguió disponible al reiniciar.
+
+<!-- release-history -->
+
+## TapBeak 1.0.3 para Windows
+
+[English](../RELEASES.md)
+
+### Historial local opcional
 
 El historial está desactivado por defecto. Para activarlo, abre **Historial** junto a Ajustes y pulsa **Guardar dictados nuevos**. TapBeak conserva el texto final de los últimos 100 dictados cifrado en el perfil local de Windows. El audio, los cambios manuales y las conversaciones con el asistente quedan fuera del historial.
 
 Busca una frase y pulsa **Añadir** para recuperarla al final del borrador. Desactivar el historial detiene los nuevos guardados y conserva las entradas anteriores. Puedes eliminar una frase o confirmar **Borrar todo** para eliminar todas las entradas, incluso las que no coinciden con la búsqueda.
 
-## Instalación y actualización
+### Instalación y actualización
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Uso del historial](README.md#historial-local)
 
 Cierra TapBeak desde la bandeja antes de actualizar. El instalador para Windows 11 x64 incluye Whisper Base y conserva tus preferencias. Comprueba el SHA-256 antes de abrirlo. El instalador no tiene firma digital.
 
-## Validación
+### Validación
 
 Pasaron 62 pruebas automáticas, 14 comprobaciones de escritura en Windows y los recorridos de escritorio en español e inglés. Con un perfil aislado y una muestra de voz verificamos en cuatro arranques el dictado sin conexión, la activación del historial, la recuperación de una frase y el borrado persistente.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.2 para Windows
 

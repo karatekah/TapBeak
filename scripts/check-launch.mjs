@@ -85,7 +85,9 @@ export async function checkLaunch(root, profile) {
   const prefs = path.join(profile, 'preferences.json')
   const history = path.join(profile, 'history.bin')
   // Upgrade a v1.0 profile with a fixed language and external typing disabled.
-  fs.writeFileSync(prefs, JSON.stringify({ language: 'es', shortcut: '', autoInsert: false }))
+  fs.writeFileSync(prefs, JSON.stringify({
+    language: 'es', shortcut: '', autoInsert: false, instructions: 'Preserve SQL.'
+  }))
   const sample = process.env.SPEECH_TEST_WAV
   await launch(root, profile, sample, true, async (run, wait, started) => {
     await wait(() => run('!settings.hidden'), 'initial settings')
@@ -93,6 +95,9 @@ export async function checkLaunch(root, profile) {
     assert.ok(await run('document.querySelector("header img").naturalWidth > 0'))
     console.log('Settings ready in', Math.round(performance.now() - started), 'ms')
     assert.ok(await run('welcome.hidden && !autoInsert.checked && !improveText.checked && !assistantKey.checked && language.value === "es" && !modifiers.value'))
+    await run('textTab.click(); editMode.click()')
+    assert.equal(await run('instructions.value'), 'Preserve SQL.')
+    await run('cancelMode.click(); newMode.click(); modeName.value = "Project"; instructions.value = "Keep the project name."; saveMode.click()')
     await run('dictionaryTab.click(); ruleList.querySelector(".heard").value = "tap beak"; ruleList.querySelector(".written").value = "TapBeak"')
     await run('saveSettings.click()')
     await wait(() => run('settings.hidden'), 'save')
@@ -102,7 +107,11 @@ export async function checkLaunch(root, profile) {
     assert.equal(saved.autoInsert, false)
     assert.equal(saved.historyEnabled, false)
     assert.equal(saved.language, 'es')
-    console.log('PASS packaged v1.0 settings migration and personal dictionary')
+    assert.equal(saved.instructions, 'Preserve SQL.')
+    assert.equal(saved.improveText, false)
+    assert.equal(saved.writingMode, 'Project')
+    assert.deepEqual(saved.writingModes.at(-1), { name: 'Project', instructions: 'Keep the project name.' })
+    console.log('PASS packaged v1.0 settings migration, writing modes and personal dictionary')
     assert.ok(await run('window.dictation.prepare().then(r => r.ready)'))
     await run('window.dictation.indicate("idle")')
     for (let i = 0; i < 3; i++) {
@@ -132,6 +141,10 @@ export async function checkLaunch(root, profile) {
   if (!sample) return
   const restart = check => launch(root, profile, sample, false, async (run, wait) => {
     assert.equal(await run('transcript.value'), '')
+    assert.equal(await run('quickMode.value'), 'direct')
+    await run('openSettings.click(); textTab.click(); editMode.click()')
+    assert.ok(await run('modeName.value === "Project" && instructions.value === "Keep the project name."'))
+    await run('cancelMode.click(); cancelSettings.click()')
     await run('openHistory.click()')
     await wait(() => run('historyDialog.open && !closeHistory.disabled'), 'open history')
     assert.equal(await run('historyError.textContent'), '')
@@ -161,5 +174,5 @@ export async function checkLaunch(root, profile) {
     assert.ok(await run('historyEnabled.checked && !historyList.childElementCount'))
     assert.equal(fs.existsSync(history), false)
   })
-  console.log('PASS history off by default, encrypted opt-in, recovery and deletion across app restarts')
+  console.log('PASS writing mode persistence, history off by default, encrypted opt-in, recovery and deletion across app restarts')
 }

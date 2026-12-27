@@ -16,7 +16,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 **[Download the latest stable installer and SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [History](#local-history) · [Settings](#settings) · [Dictionary](#personal-dictionary) · [Improve text](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [History](#local-history) · [Settings](#settings) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 ### Install on Windows 11 x64
 
-This guide covers v1.0.3. Check your version before starting. The first-run guide requires v1.0.1, the dictionary v1.0.2 and history v1.0.3.
+This guide covers v1.0.4. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3 and writing modes v1.0.4.
 
 1. Download the Windows installer and the matching `.exe.sha256` file from [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). For a local build, find both files in `dist/`.
 2. In the download folder, check the files with PowerShell. The installer is unsigned. Compare the hash with the published value before opening it.
@@ -82,7 +82,7 @@ New profiles start with a two-step guide. Upgrading keeps your language, shortcu
 To cancel, select **Cancel** on the indicator or press **Esc** in TapBeak. To dictate only in the editor, start with **Record** or use the shortcut while TapBeak has focus.
 
 <p align="center">
-  <img src="docs/assets/dictation.png" width="460" alt="TapBeak with a Spanish transcript ready to edit and copy" />
+  <img src="docs/assets/dictation.png" width="460" alt="TapBeak editor with Direct dictation selected and a Spanish phrase ready to copy" />
 </p>
 
 If you switch fields, the target closes or Windows blocks input, TapBeak keeps the text for you. Use **Copy latest dictation** before editing to recover just the new phrase. **Copy** always copies the entire editor. Check the destination before pasting because some apps ignore automated input.
@@ -153,25 +153,33 @@ The dictionary works offline without Ollama. It matches whole words and phrases 
 
 ### Text
 
-**Improve text** is off by default. When enabled, a local model corrects grammar and punctuation and removes filler words before the new phrase reaches the editor or the active field.
+**Direct dictation** is the default. It uses Whisper and your personal dictionary without calling Ollama. The selector above **Record** changes the mode for future dictations and keeps the current draft intact.
 
-1. Start a recent version of [Ollama for Windows](https://ollama.com/download/windows). Download a local chat model, for example with `ollama pull qwen2.5:0.5b` in PowerShell while online.
-2. Open **Settings → Text** and turn on **Improve text**. Use **Find models** to refresh the list. Select your local GGUF model and press **Save**. This choice is independent of Whisper.
-3. Try **Record** first to check the result. If the model is missing, returns an unusable reply or takes longer than 15 seconds, the app applies the dictionary directly to the original transcript. Turn off **Improve text** to return to direct dictation.
-
-Use **Custom instructions** for style preferences, such as “Keep product names unchanged.” The app saves up to 500 characters in your Windows profile. Clear the field and save to remove them. Small models can miss instructions about capitalization or tone and may change the meaning of a phrase. Review important text.
+1. Start [Ollama for Windows](https://ollama.com/download/windows) with a local chat model. To download a small model while online, run `ollama pull qwen2.5:0.5b` in PowerShell.
+2. Choose **Short message**, **Email** or **Formal** above **Record**. If you have no model configured, TapBeak opens **Settings → Text**. Choose a local model, leave **Improve text** on and select **Save**. **Find models** refreshes the list.
+3. Try **Record** before dictating into another app. Small models can miss instructions, omit a deadline or change who is doing something. Check the meaning, names and numbers. If a result spans several lines, TapBeak keeps it in the editor for copying so a line break cannot send a message in another app.
 
 <p align="center">
-  <img src="docs/assets/text.png" width="460" alt="Text settings with a local Ollama model and custom instructions" />
+  <img src="docs/assets/text.png" width="360" alt="Text settings with a local Ollama model and Email selected" />
+  <img src="docs/assets/mode.png" width="360" alt="Editing the name and instructions for Email" />
 </p>
 
-When a correction changes the latest phrase, select **View original**. **Copy original** copies the unedited phrase. **Restore** replaces only that phrase in TapBeak. Text already sent to another app stays as it was. After you edit the draft, you can still copy the original. The next successful dictation or quitting the app clears it.
+#### Writing modes
+
+Choose **Manage modes…** above **Record** or open **Settings → Text**. Use **New** to name a style and describe the result you want. For example, a mode called “Team update” could say “Write one sentence about progress and another about the next step. Keep project names unchanged.”
+
+- Select **Edit** to change a mode or **Delete** and confirm to remove it. Select **Done** after editing, then **Save** in Settings. **Cancel** in Settings discards pending changes.
+- Your local Windows profile holds up to 20 named modes, including the three editable presets. Each name can contain up to 40 characters and each instruction up to 500.
+- **Correction** fixes grammar and punctuation and removes filler words. It keeps your custom instructions from previous versions. Select **Edit** to change or clear them.
+- Switch to **Direct dictation** at any time between recordings. Your modes and model stay available.
+
+If Ollama is unavailable, takes longer than 15 seconds or returns an invalid result, TapBeak applies your dictionary to the original transcription. When a mode or a dictionary rule changes the latest phrase, select **View original**. **Restore** replaces only that phrase in TapBeak. Text already sent to another app stays as it was. After manual edits, use **Copy original**. The original stays in memory until the next successful dictation or until you quit, even with history off.
 
 <p align="center">
   <img src="docs/assets/original.png" width="460" alt="Original dictation with Copy original and Restore actions" />
 </p>
 
-TapBeak contacts Ollama only at `127.0.0.1:11434`. It requests local execution with `:local` and checks the model before sending the new phrase and optional instructions. For automatic corrections, audio and previous editor text stay out of the request. If the original keeps appearing, check that Ollama is running, update it and choose a local chat model again. Text correction was tested with Ollama 0.40.25.
+TapBeak contacts Ollama at `127.0.0.1:11434`, requests local execution with `:local` and checks the model before sending the new phrase and the selected instructions. When the dictation language is set to English or Spanish, TapBeak includes fixed examples in that language. Audio, previous drafts, history and other saved modes stay out of the request.
 
 ### AI assistant
 
@@ -202,7 +210,7 @@ The Windows helper checks the foreground window and focused field. It uses the n
 
 ## Build the Windows installer
 
-After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries. The smoke test launches the packaged app with a temporary profile, simulated microphone and a loopback debugging port. It measures startup, checks preferences, cancels three recordings and verifies the repair instructions when the engine is missing. To test transcription and history across four launches, set the SPEECH_TEST_WAV environment variable to the path of a disposable speech sample of roughly five seconds before running the test.
+After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries. The smoke test launches the packaged app with a temporary profile, simulated microphone and a loopback debugging port. It measures startup, checks preferences, cancels three recordings and verifies the repair instructions when the engine is missing. To test transcription, saved modes and history across four launches, set the SPEECH_TEST_WAV environment variable to the path of a disposable speech sample of roughly five seconds before running the test.
 
 Run `npm run release:prepare` after testing. It checks the local documentation links and installer checksum, then writes bilingual GitHub release notes to `dist/` without publishing.
 
@@ -212,7 +220,7 @@ On Windows, `npm start` builds the local input helper with the .NET Framework co
 
 Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
 
-Run `npm run test:desktop` to check the guide in two languages, the live level meter, dictionary editing, history search and deletion, assistant voice controls, selection, editing, discard, retry, settings, tray behavior, cancellation, text correction, recovery and offline fallback in Electron. It uses a separate profile, simulated microphones and a test provider. The automated tests run without Ollama.
+Run `npm run test:desktop` to check the guide in two languages, microphone, settings, tray behavior, cancellation, dictionary, history and assistant. It also creates and edits two modes, applies them to the same dictation, restores the original, simulates an Ollama failure and switches back to direct dictation. It uses a separate profile, simulated microphones and a test provider.
 
 For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from TapBeak instead.
 

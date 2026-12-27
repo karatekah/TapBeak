@@ -1,24 +1,44 @@
-# TapBeak 1.0.3 for Windows
+# TapBeak 1.0.4 for Windows
 
 [Español](es/RELEASES.md)
 
-## Optional local history
+## AI writing modes
+
+Choose **Short message**, **Email** or **Formal** above **Record**. TapBeak uses your local Ollama model to rewrite the next dictation. Choose **Manage modes…** to edit these styles or create your own. **Correction** keeps the instructions you saved in previous versions.
+
+**Direct dictation** works without Ollama and keeps your personal dictionary active. If the model fails, TapBeak keeps the transcription and applies your dictionary. **View original** lets you recover the last changed phrase even with history off. Results with line breaks stay in the editor for copying.
+
+## Install or upgrade
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [Writing modes](../README.md#text)
+
+Quit TapBeak from the tray before upgrading. Check the SHA-256 before opening the unsigned Windows 11 x64 installer. It includes Whisper Base. AI writing modes require a separate local Ollama model.
+
+## Validation
+
+All 68 automated tests and 14 Windows input checks passed. We tested the controls in English and Spanish, compared styles with Qwen2.5 0.5B in Ollama and verified recovery after a simulated outage. An isolated upgrade from v1.0.3 preserved previous instructions and the new mode survived a restart.
+
+<!-- release-history -->
+
+## TapBeak 1.0.3 for Windows
+
+[Español](es/RELEASES.md)
+
+### Optional local history
 
 History is off by default. Open **History** next to Settings and turn on **Save new dictations** to keep the final text of your last 100 dictations encrypted in your local Windows profile. Audio, manual edits and assistant conversations stay out of history.
 
 Search for a phrase and select **Append** to add it to the end of your draft. Turning history off stops new saves and keeps existing entries. You can delete a single phrase or confirm **Clear all** to remove every entry, including those outside your search.
 
-## Install or upgrade
+### Install or upgrade
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [Using history](../README.md#local-history)
 
 Quit TapBeak from the tray before upgrading. The Windows 11 x64 installer includes Whisper Base and keeps your preferences. Check the SHA-256 before opening the unsigned installer.
 
-## Validation
+### Validation
 
 All 62 automated tests, 14 Windows input checks and both English and Spanish desktop flows passed. Four launches with an isolated profile and a speech sample verified offline dictation, opt-in, phrase recovery and deletion across restarts.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.2 for Windows
 
