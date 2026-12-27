@@ -21,15 +21,14 @@ assert.equal(fs.readFileSync(file + '.sha256', 'utf8').trim(), digest + '  ' + n
 const repo = 'https://github.com/karatekah/TapBeak'
 assert.equal(pkg.repository.url, 'git+' + repo + '.git')
 const download = repo + '/releases/download/' + tag + '/' + name
+const latest = repo + '/releases/latest'
 const body = []
 for (const dir of ['docs', 'docs/es']) {
   const guide = dir === 'docs' ? 'README.md' : 'docs/es/README.md'
   const release = path.join(dir, 'RELEASES.md')
   for (const doc of [guide, release]) {
     const text = fs.readFileSync(doc, 'utf8')
-    for (const url of [download, download + '.sha256']) {
-      assert.ok(text.includes('](' + url + ')'), doc + ' needs a link to ' + url)
-    }
+    assert.ok(text.includes('](' + latest + ')'), doc + ' needs a stable download link')
     for (const [, url] of text.matchAll(/(?:src(?:set)?="|\]\()([^)"]+)/g)) {
       if (url.startsWith('https://') || url.startsWith('#')) continue
       const target = path.join(path.dirname(doc), url.split('#')[0])
@@ -39,9 +38,12 @@ for (const dir of ['docs', 'docs/es']) {
   // Keep previous releases in the guide without republishing their download links.
   const notes = fs.readFileSync(release, 'utf8').split('<!-- release-history -->')[0].trim()
   assert.ok(notes.startsWith('# TapBeak ' + pkg.version + ' '), 'Unexpected release version in ' + release)
-  assert.ok(notes.includes('](' + download + ')'), 'Missing installer in current release notes')
+  // The repository may be ahead of GitHub Releases. Only pin links in the release draft.
+  const stable = '[GitHub Releases](' + latest + ')'
+  assert.ok(notes.includes(stable), 'Missing download link in current release notes')
+  const links = '[' + name + '](' + download + ') · [SHA-256](' + download + '.sha256)'
   const base = repo + '/blob/' + tag + '/' + dir + '/'
-  body.push(notes.replace(/\]\(([^)]+)\)/g, (_, link) => '](' + new URL(link, base).href + ')'))
+  body.push(notes.replace(stable, links).replace(/\]\(([^)]+)\)/g, (_, link) => '](' + new URL(link, base).href + ')'))
 }
 body.push('## SHA-256\n\n    ' + digest + '  ' + name)
 const notes = path.join('dist', tag + '.md')

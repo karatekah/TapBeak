@@ -1,24 +1,44 @@
-# TapBeak 1.0.2 para Windows
+# TapBeak 1.0.3 para Windows
 
 [English](../RELEASES.md)
 
-## Diccionario personal
+## Historial local opcional
 
-En **Ajustes → Diccionario**, añade hasta 200 equivalencias locales. Una regla puede escribir «TapBeak» cuando Whisper reconoce «tap beak». Las reglas respetan los límites de palabra y funcionan sin Ollama. **Ver original** recupera la transcripción sin cambios.
+El historial está desactivado por defecto. Para activarlo, abre **Historial** junto a Ajustes y pulsa **Guardar dictados nuevos**. TapBeak conserva el texto final de los últimos 100 dictados cifrado en el perfil local de Windows. El audio, los cambios manuales y las conversaciones con el asistente quedan fuera del historial.
+
+Busca una frase y pulsa **Añadir** para recuperarla al final del borrador. Desactivar el historial detiene los nuevos guardados y conserva las entradas anteriores. Puedes eliminar una frase o confirmar **Borrar todo** para eliminar todas las entradas, incluso las que no coinciden con la búsqueda.
 
 ## Instalación y actualización
 
-[TapBeak-1.0.2-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe) · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe.sha256) · [Guía de instalación](README.md#inicio-rápido)
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Uso del historial](README.md#historial-local)
+
+Cierra TapBeak desde la bandeja antes de actualizar. El instalador para Windows 11 x64 incluye Whisper Base y conserva tus preferencias. Comprueba el SHA-256 antes de abrirlo. El instalador no tiene firma digital.
+
+## Validación
+
+Pasaron 62 pruebas automáticas, 14 comprobaciones de escritura en Windows y los recorridos de escritorio en español e inglés. Con un perfil aislado y una muestra de voz verificamos en cuatro arranques el dictado sin conexión, la activación del historial, la recuperación de una frase y el borrado persistente.
+
+<!-- release-history -->
+
+## TapBeak 1.0.2 para Windows
+
+[English](../RELEASES.md)
+
+### Diccionario personal
+
+En **Ajustes → Diccionario**, añade hasta 200 equivalencias locales. Una regla puede escribir «TapBeak» cuando Whisper reconoce «tap beak». Las reglas respetan los límites de palabra y funcionan sin Ollama. **Ver original** recupera la transcripción sin cambios.
+
+### Instalación y actualización
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido)
 
 Para actualizar desde v1.0.0 o v1.0.1, sal de TapBeak desde la bandeja y ejecuta el instalador. Las preferencias guardadas se conservan. Whisper Base está incluido para Windows 11 x64. El instalador se distribuye sin firma digital. Comprueba el SHA-256 antes de abrirlo.
 
 El diccionario solo afecta a dictados nuevos. Las reglas se guardan en el perfil local. El audio y las transcripciones se mantienen en memoria. Restaurar una frase en TapBeak deja intacto el texto que ya recibió otra aplicación.
 
-## Validación
+### Validación
 
 Pasaron las 55 pruebas automáticas y las 14 comprobaciones de escritura en Windows. En español e inglés verificamos que el diccionario guarda los cambios, respeta el texto anterior y permite recuperar la frase original. La aplicación empaquetada conservó las preferencias y transcribió una muestra sin conexión.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.1 para Windows
 
@@ -30,7 +50,7 @@ TapBeak sugiere el idioma de Windows para perfiles nuevos y permite elegir otro 
 
 ### Instalación y actualización
 
-[TapBeak-1.0.1-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe) · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe.sha256) · [Guía de instalación](README.md#inicio-rápido)
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido)
 
 Para actualizar desde v1.0.0, sal de TapBeak desde la bandeja y ejecuta el instalador. Las preferencias guardadas se conservan. Whisper Base está incluido para Windows 11 x64. El instalador se distribuye sin firma digital. Comprueba el SHA-256 antes de abrirlo.
 

@@ -7,14 +7,10 @@ import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
 // Use a disposable profile and only Chromium's simulated microphone.
-export async function checkLaunch(root, profile) {
-  fs.mkdirSync(profile, { recursive: true })
-  const prefs = path.join(profile, 'preferences.json')
-  // Upgrade a v1.0 profile with a fixed language and external typing disabled.
-  fs.writeFileSync(prefs, JSON.stringify({ language: 'es', shortcut: '', autoInsert: false }))
-  const sample = process.env.SPEECH_TEST_WAV
-  const args = ['--user-data-dir=' + profile, '--remote-debugging-port=0', '--configure',
+async function launch(root, profile, sample, configure, check) {
+  const args = ['--user-data-dir=' + profile, '--remote-debugging-port=0',
     '--disable-background-networking', '--use-fake-device-for-media-stream']
+  if (configure) args.push('--configure')
   if (sample) args.push('--use-file-for-fake-audio-capture=' + path.resolve(sample) + '%noloop')
   const started = performance.now()
   const child = spawn(path.join(root, 'TapBeak.exe'), args, { cwd: root, windowsHide: true })
@@ -59,7 +55,40 @@ export async function checkLaunch(root, profile) {
         params: { expression, returnByValue: true, awaitPromise: true, userGesture: true } }))
       return reply
     }
-    await wait(() => run('!!document.querySelector("#settings:not([hidden])")'), 'initial settings')
+    await wait(() => run('!!document.querySelector("#openHistory:enabled")'), 'preferences')
+    await check(run, wait, started)
+    await run('setTimeout(() => window.close(), 100); true')
+    await Promise.race([exited, delay(10000, null, { ref: false })])
+    assert.equal(child.exitCode, 0)
+  } finally {
+    socket?.close()
+    if (child.exitCode === null) child.kill()
+    await exited
+  }
+}
+
+async function dictate(run, wait) {
+  await run('record.click()')
+  await wait(() => run('record.classList.contains("recording")'), 'sample')
+  await delay(6000)
+  const stop = performance.now()
+  await run('record.click()')
+  await wait(() => run('!openSettings.disabled'), 'transcription', 60000)
+  const result = await run('transcript.value')
+  assert.ok(result.trim())
+  console.log('Transcribed sample in', Math.round(performance.now() - stop), 'ms')
+  return result
+}
+
+export async function checkLaunch(root, profile) {
+  fs.mkdirSync(profile, { recursive: true })
+  const prefs = path.join(profile, 'preferences.json')
+  const history = path.join(profile, 'history.bin')
+  // Upgrade a v1.0 profile with a fixed language and external typing disabled.
+  fs.writeFileSync(prefs, JSON.stringify({ language: 'es', shortcut: '', autoInsert: false }))
+  const sample = process.env.SPEECH_TEST_WAV
+  await launch(root, profile, sample, true, async (run, wait, started) => {
+    await wait(() => run('!settings.hidden'), 'initial settings')
     assert.equal(await run('document.title'), 'TapBeak')
     assert.ok(await run('document.querySelector("header img").naturalWidth > 0'))
     console.log('Settings ready in', Math.round(performance.now() - started), 'ms')
@@ -71,6 +100,7 @@ export async function checkLaunch(root, profile) {
     assert.deepEqual(saved.dictionary, [{ heard: 'tap beak', written: 'TapBeak' }])
     assert.equal(saved.shortcut, '')
     assert.equal(saved.autoInsert, false)
+    assert.equal(saved.historyEnabled, false)
     assert.equal(saved.language, 'es')
     console.log('PASS packaged v1.0 settings migration and personal dictionary')
     assert.ok(await run('window.dictation.prepare().then(r => r.ready)'))
@@ -82,16 +112,9 @@ export async function checkLaunch(root, profile) {
       await wait(() => run('!openSettings.disabled && !transcript.value'), 'cancel')
     }
     if (sample) {
-      await run('record.click()')
-      await wait(() => run('record.classList.contains("recording")'), 'sample')
-      await delay(6000)
-      const stop = performance.now()
-      await run('record.click()')
-      await wait(() => run('!openSettings.disabled'), 'transcription', 60000)
-      const result = await run('transcript.value')
-      assert.ok(result.trim())
+      const result = await dictate(run, wait)
       assert.ok(!fs.readFileSync(prefs, 'utf8').includes(result))
-      console.log('Transcribed sample in', Math.round(performance.now() - stop), 'ms')
+      assert.equal(fs.existsSync(history), false)
     }
     const engine = path.join(root, 'resources/app/.local/whisper-cli.exe')
     fs.renameSync(engine, engine + '.disabled')
@@ -103,13 +126,40 @@ export async function checkLaunch(root, profile) {
     } finally {
       fs.renameSync(engine + '.disabled', engine)
     }
-    await run('setTimeout(() => window.close(), 100); true')
-    await Promise.race([exited, delay(10000, null, { ref: false })])
-    assert.equal(child.exitCode, 0)
-    console.log('PASS packaged startup, preferences, offline readiness, cancellation and clean exit')
-  } finally {
-    socket?.close()
-    if (child.exitCode === null) child.kill()
-    await exited
-  }
+  })
+  console.log('PASS packaged startup, preferences, offline readiness, cancellation and clean exit')
+
+  if (!sample) return
+  const restart = check => launch(root, profile, sample, false, async (run, wait) => {
+    assert.equal(await run('transcript.value'), '')
+    await run('openHistory.click()')
+    await wait(() => run('historyDialog.open && !closeHistory.disabled'), 'open history')
+    assert.equal(await run('historyError.textContent'), '')
+    await check(run, wait)
+  })
+  let phrase
+  await restart(async (run, wait) => {
+    assert.ok(await run('!historyEnabled.checked && !historyList.childElementCount'))
+    await run('historyEnabled.click()')
+    await wait(() => run('historyEnabled.checked && !historyEnabled.disabled'), 'enable history')
+    await run('closeHistory.click()')
+    phrase = await dictate(run, wait)
+    assert.ok(!fs.readFileSync(history).includes(Buffer.from(phrase)))
+    assert.ok(!fs.readFileSync(prefs, 'utf8').includes(phrase))
+  })
+  await restart(async (run, wait) => {
+    assert.ok(await run('historyEnabled.checked && historyList.childElementCount === 1'))
+    await run('historyList.querySelector(".appendEntry").click()')
+    assert.equal(await run('transcript.value'), phrase)
+    await run('openHistory.click()')
+    await wait(() => run('!clearHistory.hidden && !clearHistory.disabled'), 'saved entry')
+    await run('clearHistory.click(); confirmDelete.click()')
+    await wait(() => run('clearHistory.hidden && !confirmHistory.open'), 'clear history')
+    assert.equal(await run('transcript.value'), phrase)
+  })
+  await restart(async run => {
+    assert.ok(await run('historyEnabled.checked && !historyList.childElementCount'))
+    assert.equal(fs.existsSync(history), false)
+  })
+  console.log('PASS history off by default, encrypted opt-in, recovery and deletion across app restarts')
 }

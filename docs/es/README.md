@@ -14,9 +14,9 @@ Dictado sin internet para Windows 11 x64.
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-**[Descargar TapBeak v1.0.2](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe)** · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe.sha256) · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
+**[Descargar el instalador estable y su SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Diccionario](#diccionario-personal) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Diccionario](#diccionario-personal) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,14 +26,16 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-1. Descarga el instalador [TapBeak-1.0.2-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe) y el archivo de verificación [TapBeak-1.0.2-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe.sha256).
+Esta guía corresponde a la v1.0.3. Comprueba tu versión antes de empezar. El primer dictado guiado está disponible desde la v1.0.1, el diccionario desde la v1.0.2 y el historial desde la v1.0.3.
+
+1. Descarga el instalador de Windows y su archivo `.exe.sha256` desde [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). Si compilaste la aplicación, encontrarás ambos archivos en `dist/`.
 2. Comprueba la descarga con PowerShell desde la carpeta de descargas. El instalador no está firmado. Compara el valor con el publicado antes de abrirlo.
 3. Ejecuta el instalador con tu cuenta de Windows. Al terminar, deja marcada la opción **Configurar TapBeak**. También puedes abrirlo desde Inicio.
 4. Sigue la guía del [primer dictado](#primer-dictado). Whisper Base está incluido. El dictado funciona sin internet, Node.js ni Ollama.
 
 ```powershell
-Get-FileHash .\TapBeak-1.0.2-win-x64.exe -Algorithm SHA256
-Get-Content .\TapBeak-1.0.2-win-x64.exe.sha256
+Get-FileHash .\TapBeak-*-win-x64.exe -Algorithm SHA256
+Get-Content .\TapBeak-*-win-x64.exe.sha256
 ```
 
 Para actualizar, sal primero desde la bandeja. Para desinstalar, usa **Configuración de Windows → Aplicaciones → Aplicaciones instaladas**. Tus preferencias y los modelos adicionales pueden permanecer en el equipo.
@@ -56,7 +58,7 @@ La primera instalación requiere internet para descargar Electron, la versión p
 
 ## Primer dictado
 
-Los perfiles nuevos empiezan con una guía de dos pasos. Si ya guardaste ajustes en la v1.0.0 o la v1.0.1, TapBeak conserva el idioma, el atajo y el micrófono. Puedes cambiarlos en **Ajustes**.
+Los perfiles nuevos empiezan con una guía de dos pasos. Al actualizar, TapBeak conserva el idioma, el atajo y el micrófono. Puedes cambiarlos en **Ajustes**.
 
 1. Confirma el idioma sugerido a partir de Windows o elige otro. Si Whisper no admite el idioma del sistema, se propone **Automático**. Comprueba el micrófono y el atajo y pulsa **Continuar**. **Omitir** abre el editor con los valores iniciales.
 2. Pulsa **Grabar** o usa el atajo. Observa el nivel del micrófono, di una frase y pulsa **Detener** o repite el atajo. La prueba solo escribe en TapBeak, incluso si cambias de ventana. **Atrás** permite ajustar la entrada y **Omitir prueba** conserva la configuración sin grabar.
@@ -86,6 +88,20 @@ Para cancelar, pulsa **Cancelar** en el indicador o **Esc** en TapBeak. Para dic
 Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritura, TapBeak conserva el texto. Antes de editarlo, pulsa **Copiar último dictado** para recuperar solo la frase nueva. **Copiar** siempre copia todo el editor. Revisa el destino antes de pegar porque algunas aplicaciones ignoran la entrada automática.
 
 Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. Para cambiar el idioma del dictado, pulsa el nombre del modelo y el idioma debajo del editor.
+
+## Historial local
+
+El historial está **desactivado por defecto**, también al actualizar. Abre **Historial** (el reloj junto a Ajustes) y activa **Guardar dictados nuevos**. El editor mostrará **Historial activo**. Solo se guardarán los dictados que hagas a partir de ese momento.
+
+<p align="center">
+  <img src="../assets/history-es.png" width="460" alt="Historial local con buscador, tres dictados guardados y un botón Añadir por frase" />
+</p>
+
+- **Recuperar una frase.** Busca por cualquier parte del texto. **Añadir** coloca la frase al final del borrador en TapBeak sin escribir en otras aplicaciones ni duplicar la entrada.
+- **Dejar de guardar.** Desactiva el interruptor. Aún podrás buscar o borrar las entradas anteriores.
+- **Borrar.** Pulsa la papelera y confirma para eliminar una frase. **Borrar todo** también elimina las entradas que quedan fuera de la búsqueda. El borrador abierto se conserva. Si quieres eliminar el historial al desinstalar, bórralo antes.
+
+TapBeak conserva los últimos 100 dictados como texto cifrado en `history.bin`, dentro del perfil local de Windows. Guarda el resultado final tras las correcciones opcionales y las reglas del diccionario. Excluye el audio, las copias separadas del original, las ediciones manuales y las instrucciones y respuestas del asistente. Si falla el guardado, el editor te avisa y conserva el texto.
 
 ## Ajustes
 
@@ -176,7 +192,7 @@ La instrucción admite hasta 2000 caracteres y el texto de origen hasta 12 000. 
 
 Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js) envía audio mono de 16 kHz directamente al motor local. Puedes usarlo sin cuenta, clave de API ni tarjeta gráfica dedicada.
 
-La aplicación no guarda grabaciones ni historial. **Copia el texto que necesites antes de salir.**
+TapBeak nunca guarda audio. Solo el [historial local](#historial-local) permite conservar dictados entre sesiones. **Copia los cambios del borrador que necesites antes de salir.**
 
 El componente de Windows verifica la ventana y el campo activos. Usa el control de edición nativo o la entrada de teclado Unicode y conserva el portapapeles incluso si copias algo durante la transcripción. Solo los botones de copia modifican el portapapeles. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
 
@@ -186,7 +202,7 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 ## Compilar el instalador de Windows
 
-Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para medir también la transcripción, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
+Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para probar la transcripción y el historial durante cuatro arranques, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
 
 Después de las pruebas, ejecuta `npm run release:prepare`. Verifica los enlaces locales y la suma del instalador y prepara las notas bilingües para GitHub en `dist/` sin publicar.
 
@@ -196,7 +212,7 @@ En Windows, `npm start` compila el componente de entrada con el compilador de .N
 
 Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
-Ejecuta `npm run test:desktop` para comprobar la guía en dos idiomas, el medidor, la edición de reglas, la voz del asistente, la selección, la edición, el descarte, el reintento, los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
+Ejecuta `npm run test:desktop` para comprobar la guía en dos idiomas, el medidor, la edición de reglas, la búsqueda y el borrado del historial, la voz del asistente, la selección, la edición, el descarte, el reintento, los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
 
 Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde TapBeak.
 
