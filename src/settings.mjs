@@ -1,5 +1,6 @@
 import { createRecognition } from './recognition.mjs'
 import { createTextSettings } from './text-settings.mjs'
+import { createGuide } from './guide.mjs'
 
 export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
@@ -19,6 +20,7 @@ export function createSettings(label, onShortcut) {
   document.querySelector('#assistantKeyLabel').textContent = label('Assistant · Ctrl + Shift + Enter', 'Asistente · Ctrl + Mayús + Intro')
   const recognition = createRecognition(label)
   const textSettings = createTextSettings(label)
+  const guide = createGuide(label, () => showSettings(open, true))
   const tabs = [...panel.querySelectorAll('[role="tab"]')]
   const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
@@ -110,8 +112,8 @@ export function createSettings(label, onShortcut) {
     opener.focus()
   }
 
-  function showSettings(event) {
-    opener = event.currentTarget
+  function showSettings(trigger, setup = false) {
+    opener = trigger
     assistantKey.checked = preferences.assistantShortcut
     recognition.reset(preferences)
     textSettings.reset(preferences)
@@ -123,16 +125,18 @@ export function createSettings(label, onShortcut) {
     showTab(opener === quick ? tabs[1] : tabs[0])
     showInputs([], preferences.microphoneId)
     refreshInputs()
-    if (opener === quick) tabs[1].focus()
+    if (setup) guide.setup()
+    else if (opener === quick) tabs[1].focus()
     else modifiers.focus()
   }
-  open.addEventListener('click', showSettings)
-  quick.addEventListener('click', showSettings)
-  cancel.addEventListener('click', close)
+  open.addEventListener('click', () => showSettings(open))
+  quick.addEventListener('click', () => showSettings(quick))
+  cancel.addEventListener('click', () => guide.configuring ? saveChanges(true) : close())
   document.addEventListener('keydown', event => {
-    if (!panel.hidden && event.key === 'Escape' && !event.isComposing) close()
+    if (!panel.hidden && event.key === 'Escape' && !event.isComposing) cancel.click()
   })
-  save.addEventListener('click', async () => {
+  save.addEventListener('click', () => saveChanges(false))
+  async function saveChanges(skip) {
     if (textSettings.enabled && !textSettings.model) {
       showTab(tabs[2])
       error.textContent = label('Choose a model or turn off Improve text.',
@@ -140,10 +144,10 @@ export function createSettings(label, onShortcut) {
       error.scrollIntoView({ block: 'nearest' })
       return
     }
-    save.disabled = true
+    cancel.disabled = save.disabled = true
     try {
       const shortcut = modifiers.value ? modifiers.value + '+' + key.value : ''
-      const saved = await window.dictation.saveSettings({
+      const saved = await window.dictation.saveSettings(skip ? preferences : {
         shortcut,
         assistantShortcut: assistantKey.checked,
         model: recognition.model,
@@ -170,17 +174,20 @@ export function createSettings(label, onShortcut) {
         showTab(tabs[0])
         error.textContent = label('Shortcut unavailable. Choose another combination.',
           'Atajo no disponible. Elige otra combinación.')
+        modifiers.focus()
         return
       }
       apply(saved)
-      close()
+      if (skip) guide.finish(false)
+      else if (guide.configuring) guide.tryRecording(saved)
+      else close()
     } catch {
       error.textContent = label('Could not save settings. Try again.', 'No se pudieron guardar los ajustes. Inténtalo de nuevo.')
     } finally {
-      save.disabled = false
+      cancel.disabled = save.disabled = false
       if (error.textContent) error.scrollIntoView({ block: 'nearest' })
     }
-  })
+  }
 
   function apply(values) {
     preferences = values
@@ -196,9 +203,11 @@ export function createSettings(label, onShortcut) {
     recognition.setLanguages(values.languages)
     apply(values)
     quick.disabled = open.disabled = busy
-    if (values.configure) open.click()
+    if (values.firstRun) showSettings(open, true)
+    else if (values.configure) open.click()
   })
   return {
+    guide,
     setBusy(value) {
       busy = value
       quick.disabled = open.disabled = busy || !preferences

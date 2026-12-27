@@ -1,0 +1,65 @@
+#settings:has(#welcome:not([hidden])) :is(.settingsHeading, #general .option),
+#editor:has(#practice:not([hidden])) :is(footer, #transcript) { display: none; }
+#welcome, #practice { padding: 3px 0 12px; }
+.stepHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#practice h1, #welcome h1 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -.55px;
+  line-height: 1.25;
+}
+.step {
+  color: var(--accent);
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+#welcomeHelp, #practiceHelp, #practicePrivacy {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+#general .languageField { flex-wrap: wrap; gap: 4px; }
+#general #language { flex: 1; min-width: 124px; max-width: 56%; }
+#settings:has(#welcome:not([hidden])) #saveSettings {
+  background: var(--primary);
+  color: var(--ink);
+}
+#editor:has(#practice:not([hidden])) {
+  overflow: auto;
+  padding-top: 6px;
+  font-size: 14px;
+}
+#practice:not([hidden]) + .controls { padding-top: 12px; }
+#practiceTools { display: flex; flex: 1; flex-direction: column; }
+#practiceTools[hidden] { display: none; }
+.level {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 600;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+#micLevel { flex: 1; min-width: 50px; height: 20px; }
+#micLevel::-webkit-meter-bar { border: none; background: var(--quiet); }
+#micLevel::-webkit-meter-optimum-value { background: var(--focus); }
+#practicePrivacy { font-size: 13px; margin-top: 10px; }
+#practiceTools .actions { justify-content: space-between; }
+#practiceTools button { background: var(--quiet); color: var(--accent); }
+#practiceTools button:hover:enabled { background: var(--tint); }
+#practiceTools button:disabled { opacity: .6; }
+@media (max-height: 420px) {
+  #welcome, #practice { padding-block: 0 6px; }
+  #practice:not([hidden]) + .controls { padding-top: 4px; }
+  #practice h1, #welcome h1 { font-size: 20px; }
+  #editor:has(#practice:not([hidden])) { padding: 2px 16px 10px; }
+  .level { padding-block: 7px; }
+  #practiceTools .actions { padding-top: 8px; }
+}

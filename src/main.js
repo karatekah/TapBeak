@@ -115,15 +115,20 @@ async function start() {
   page.on('did-start-loading', closeAssistant)
   page.on('render-process-gone', closeAssistant)
   window.on('closed', closeAssistant)
+  let guiding
   const settings = openSettings(preferencesFile, globalShortcut, () => {
     if (assistantOpen || page.isDestroyed() || page.isLoading()) return
     const options = settings.get()
-    dictation.start(options.autoInsert && !window.isFocused(), options)
+    // Even with another window focused, a practice take never captures a target.
+    if (!guiding) dictation.start(options.autoInsert && !window.isFocused(), options)
     page.send('dictation:toggle')
   }, () => {
     if (page.isDestroyed() || page.isLoading()) return
     page.send('assistant:toggle')
   }, app.getPreferredSystemLanguages()[0] || app.getLocale())
+  guiding = settings.get().firstRun
+  page.on('did-start-loading', () => { guiding = settings.get().firstRun })
+  page.ipc.on('guide:finish', () => { guiding = false })
   page.ipc.on('assistant:show', () => {
     if (window.isMinimized()) window.restore()
     window.show()

@@ -81,7 +81,7 @@ async function copyText(text, buttonLabel, reset = updateCopy) {
 copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
 copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 
-function render(phase, { text, error, cancelled, delivery, original, fallback } = {}) {
+function render(phase, { text, error, cancelled, delivery, original, fallback, stream } = {}) {
   settings.setBusy(phase !== 'idle')
   document.querySelector('#assistant').disabled = phase !== 'idle'
   const active = phase === 'recording'
@@ -115,12 +115,14 @@ function render(phase, { text, error, cancelled, delivery, original, fallback } 
   recovery.setBusy(phase !== 'idle')
   copyLatest.hidden = !latest || phase !== 'idle' || Boolean(error)
   shortcutHint.hidden = !shortcutHint.childElementCount || !copyLatest.hidden || record.disabled || warning || recovery.available
+  settings.guide.update(phase, stream, text)
 }
 
 const assistant = createAssistant(label, transcript, messages)
 const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
 window.dictation.onToggle(() => {
+  if (settings.guide.configuring) return
   if (!assistant.open) recording.toggle()
   else window.dictation.indicate('idle')
 })

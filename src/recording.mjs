@@ -68,7 +68,7 @@ export function createRecording(engine, onChange) {
       }
       return failed()
     }
-    change('recording')
+    change('recording', { stream })
   }
 
   function toggle() {

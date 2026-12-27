@@ -29,8 +29,8 @@ VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 karatekah"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
 
-LangString Configure ${LANG_ENGLISH} "Open TapBeak settings"
-LangString Configure ${LANG_SPANISH} "Abrir los ajustes de TapBeak"
+LangString Configure ${LANG_ENGLISH} "Set up TapBeak"
+LangString Configure ${LANG_SPANISH} "Configurar TapBeak"
 LangString InUse ${LANG_ENGLISH} "Quit TapBeak from the system tray and try again."
 LangString InUse ${LANG_SPANISH} "Sal de TapBeak desde la bandeja y vuelve a intentarlo."
 Var ExtractOnly

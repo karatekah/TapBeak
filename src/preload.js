@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('dictation', {
   assist: (instruction, source) => ipcRenderer.invoke('assistant:run', instruction, source),
   instruction: samples => ipcRenderer.invoke('assistant:transcribe', samples),
   getSettings: () => ipcRenderer.invoke('settings:get'),
+  finishGuide: () => ipcRenderer.send('guide:finish'),
   saveSettings: values => ipcRenderer.invoke('settings:save', values),
   listModels: () => ipcRenderer.invoke('models:list'),
   listTextModels: () => ipcRenderer.invoke('ollama:list'),
