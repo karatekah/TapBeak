@@ -1,4 +1,24 @@
-# TapBeak 1.0.0 para Windows
+# TapBeak 1.0.1 para Windows
+
+[English](../RELEASES.md)
+
+## Primer dictado
+
+TapBeak sugiere el idioma de Windows para perfiles nuevos y permite elegir otro o activar la detección automática. Comprueba tu atajo, elige el micrófono y dicta una frase con el medidor de nivel. La prueba se queda en TapBeak. Puedes omitirla.
+
+## Instalación y actualización
+
+[TapBeak-1.0.1-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe) · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe.sha256) · [Guía de instalación](README.md#inicio-rápido)
+
+Para actualizar desde v1.0.0, sal de TapBeak desde la bandeja y ejecuta el instalador. Las preferencias guardadas se conservan. Whisper Base está incluido para Windows 11 x64. El instalador se distribuye sin firma digital. Comprueba el SHA-256 antes de abrirlo.
+
+## Validación
+
+Pasaron las 51 pruebas automáticas. Probamos la guía en español e inglés. En una instalación aislada comprobamos el arranque, el dictado sin conexión y el aviso de recuperación cuando falta el motor.
+
+<!-- release-history -->
+
+## TapBeak 1.0.0 para Windows
 
 [English](../RELEASES.md)
 
@@ -6,19 +26,19 @@ El primer instalador para Windows 11 x64 incluye Whisper Base, el motor de voz s
 
 TapBeak es el nuevo nombre de SpeechToText. Esta primera versión estable incluye el tucán en la aplicación, el menú Inicio y la bandeja. Si ya tenías preferencias guardadas en SpeechToText, TapBeak las reutiliza mientras no haya un perfil propio configurado. El código se publica bajo la [licencia MIT](../../LICENSE).
 
-## Primeros pasos
+### Primeros pasos
 
 - Pulsa **Ctrl + Mayús + Espacio** para iniciar y detener el dictado en un campo compatible. Usa **Grabar** para mantener el texto en el editor.
 - Selecciona **Base · Español** para cambiar de idioma, activar la detección automática o descargar Tiny o Small.
 - En **Ajustes → Texto** puedes configurar la corrección y el asistente con un modelo de chat local de Ollama. El atajo **Ctrl + Mayús + Intro** viene desactivado. Revisa los resultados antes de aplicarlos.
 
-## Archivos y limitaciones
+### Archivos y limitaciones
 
 Descarga [TapBeak-1.0.0-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe) junto con [TapBeak-1.0.0-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256). Compara los valores SHA-256 según la [guía de instalación](README.md#inicio-rápido). El instalador carece de firma digital. La suma comprueba la integridad del archivo y no acredita la identidad del editor.
 
 TapBeak mantiene las grabaciones y los borradores en memoria. Copia el texto importante antes de salir. La aplicación omite los campos de contraseña y algunos controles de Windows no admiten escritura automática. Si falla la inserción, usa **Copiar último dictado**. Los modelos opcionales pueden interpretar mal las instrucciones. Revisa nombres y cifras.
 
-## Validación
+### Validación
 
 En Windows 11 x64 pasaron 50 pruebas automáticas y 14 comprobaciones de escritura en Windows. Probamos la interfaz en español e inglés, instalamos y desinstalamos la aplicación con el asistente y verificamos el acceso directo de Inicio y la entrada de desinstalación.
 

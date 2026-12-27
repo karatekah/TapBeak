@@ -14,7 +14,7 @@ Offline voice typing for Windows 11 x64.
 
 Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press again to write the new phrase at the cursor.
 
-**[Download TapBeak v1.0.0](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe)** · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256) · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
+**[Download TapBeak v1.0.1](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe)** · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe.sha256) · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
 
 [Quick start](#quick-start) · [First dictation](#first-dictation) · [Settings](#settings) · [Improve text](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
 
@@ -26,14 +26,14 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 ### Install on Windows 11 x64
 
-1. Download the installer [TapBeak-1.0.0-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe) and the checksum file [TapBeak-1.0.0-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256).
+1. Download the installer [TapBeak-1.0.1-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe) and the checksum file [TapBeak-1.0.1-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe.sha256).
 2. In the download folder, check the files with PowerShell. The installer is unsigned. Compare the hash with the published value before opening it.
-3. Run the installer under your Windows account. Leave the option to open Settings selected. Choose a microphone and shortcut or keep the defaults. Select **Save**.
-4. Launch TapBeak from Start and try your [first dictation](#first-dictation). Whisper Base is bundled. Dictation works offline without Node.js or Ollama.
+3. Run the installer under your Windows account. Leave **Set up TapBeak** selected on the last screen or open TapBeak from Start.
+4. Follow the [first dictation](#first-dictation) guide. Whisper Base is bundled. Dictation works offline without Node.js or Ollama.
 
 ```powershell
-Get-FileHash .\TapBeak-1.0.0-win-x64.exe -Algorithm SHA256
-Get-Content .\TapBeak-1.0.0-win-x64.exe.sha256
+Get-FileHash .\TapBeak-1.0.1-win-x64.exe -Algorithm SHA256
+Get-Content .\TapBeak-1.0.1-win-x64.exe.sha256
 ```
 
 Quit from the tray before upgrading. To uninstall, open **Windows Settings → Apps → Installed apps**. Preferences and extra model downloads may remain on the PC.
@@ -56,8 +56,20 @@ The first setup needs internet access. It downloads Electron, the CPU build of [
 
 ## First dictation
 
+New profiles start with a two-step guide. If you saved settings in v1.0.0, TapBeak keeps your language, shortcut and microphone. You can change them in **Settings**.
+
+1. Confirm the language suggested by Windows or choose another. If Whisper does not support your system language, TapBeak suggests **Auto-detect**. Check your microphone and shortcut, then select **Continue**. **Skip** opens the editor with the initial settings.
+2. Select **Record** or use the shortcut. Watch the microphone level, say a sentence and select **Stop** or press the shortcut again. This test only writes in TapBeak, even if you switch windows. Select **Back** to adjust your input or **Skip test** to keep your choices without recording.
+
+<p align="center">
+  <img src="docs/assets/welcome.png" width="360" alt="Language, shortcut and microphone choices for a first dictation" />
+  <img src="docs/assets/practice.png" width="360" alt="Practice recording with a microphone level meter" />
+</p>
+
+### Dictate in another app
+
 1. Leave TapBeak open or minimized. Place the cursor in a compatible text field in another app.
-2. Press **Ctrl + Shift + Space**. Start speaking when the floating timer appears. Spanish is selected by default.
+2. Press **Ctrl + Shift + Space** or your chosen shortcut. Start speaking when the floating timer appears.
 3. Press the shortcut again and keep the same field focused. The new phrase replaces the selection or goes at the cursor.
 4. Review your dictations in TapBeak. Each one starts on a new line and keeps your previous edits.
 
@@ -73,7 +85,7 @@ To cancel, select **Cancel** on the indicator or press **Esc** in TapBeak. To di
 
 If you switch fields, the target closes or Windows blocks input, TapBeak keeps the text for you. Use **Copy latest dictation** before editing to recover just the new phrase. **Copy** always copies the entire editor. Check the destination before pasting because some apps ignore automated input.
 
-The controls appear in Spanish on Spanish systems and in English elsewhere. To change the dictation language, click **Base · Spanish** below the editor.
+The controls appear in Spanish on Spanish systems and in English elsewhere. To change the dictation language, click the model and language below the editor.
 
 ## Settings
 
@@ -172,7 +184,7 @@ On Windows, `npm start` builds the local input helper with the .NET Framework co
 
 Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
 
-Run `npm run test:desktop` to check assistant voice controls, selection, editing, discard, retry, settings, tray behavior, cancellation, text correction, recovery and offline fallback in Electron. It uses a separate profile, simulated microphones and a test provider. The automated tests run without Ollama.
+Run `npm run test:desktop` to check the guide in two languages, the live level meter, assistant voice controls, selection, editing, discard, retry, settings, tray behavior, cancellation, text correction, recovery and offline fallback in Electron. It uses a separate profile, simulated microphones and a test provider. The automated tests run without Ollama.
 
 For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from TapBeak instead.
 

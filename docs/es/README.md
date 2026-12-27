@@ -14,7 +14,7 @@ Dictado sin internet para Windows 11 x64.
 
 Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla. Repite el atajo para insertar la frase donde está el cursor.
 
-**[Descargar TapBeak v1.0.0](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe)** · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256) · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
+**[Descargar TapBeak v1.0.1](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe)** · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe.sha256) · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
 [Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Ajustes](#ajustes) · [Mejorar texto](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
@@ -26,14 +26,14 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-1. Descarga el instalador [TapBeak-1.0.0-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe) y el archivo de verificación [TapBeak-1.0.0-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256).
+1. Descarga el instalador [TapBeak-1.0.1-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe) y el archivo de verificación [TapBeak-1.0.1-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe.sha256).
 2. Comprueba la descarga con PowerShell desde la carpeta de descargas. El instalador no está firmado. Compara el valor con el publicado antes de abrirlo.
-3. Ejecuta el instalador con tu cuenta de Windows. Al finalizar, deja marcada la opción de abrir Ajustes. Elige el micrófono y el atajo o conserva la configuración inicial. Pulsa **Guardar**.
-4. Abre TapBeak desde Inicio y sigue el [primer dictado](#primer-dictado). Whisper Base está incluido. El dictado funciona sin internet, Node.js ni Ollama.
+3. Ejecuta el instalador con tu cuenta de Windows. Al terminar, deja marcada la opción **Configurar TapBeak**. También puedes abrirlo desde Inicio.
+4. Sigue la guía del [primer dictado](#primer-dictado). Whisper Base está incluido. El dictado funciona sin internet, Node.js ni Ollama.
 
 ```powershell
-Get-FileHash .\TapBeak-1.0.0-win-x64.exe -Algorithm SHA256
-Get-Content .\TapBeak-1.0.0-win-x64.exe.sha256
+Get-FileHash .\TapBeak-1.0.1-win-x64.exe -Algorithm SHA256
+Get-Content .\TapBeak-1.0.1-win-x64.exe.sha256
 ```
 
 Para actualizar, sal primero desde la bandeja. Para desinstalar, usa **Configuración de Windows → Aplicaciones → Aplicaciones instaladas**. Tus preferencias y los modelos adicionales pueden permanecer en el equipo.
@@ -56,8 +56,20 @@ La primera instalación requiere internet para descargar Electron, la versión p
 
 ## Primer dictado
 
+Los perfiles nuevos empiezan con una guía de dos pasos. Si ya guardaste ajustes en la v1.0.0, TapBeak conserva el idioma, el atajo y el micrófono. Puedes cambiarlos en **Ajustes**.
+
+1. Confirma el idioma sugerido a partir de Windows o elige otro. Si Whisper no admite el idioma del sistema, se propone **Automático**. Comprueba el micrófono y el atajo y pulsa **Continuar**. **Omitir** abre el editor con los valores iniciales.
+2. Pulsa **Grabar** o usa el atajo. Observa el nivel del micrófono, di una frase y pulsa **Detener** o repite el atajo. La prueba solo escribe en TapBeak, incluso si cambias de ventana. **Atrás** permite ajustar la entrada y **Omitir prueba** conserva la configuración sin grabar.
+
+<p align="center">
+  <img src="../assets/welcome-es.png" width="360" alt="Idioma, atajo y micrófono del primer dictado" />
+  <img src="../assets/practice-es.png" width="360" alt="Prueba de voz con el medidor de nivel del micrófono" />
+</p>
+
+### Dictar en otra aplicación
+
 1. Deja TapBeak abierto o minimizado. Coloca el cursor en un campo de texto compatible de otra aplicación.
-2. Pulsa **Ctrl + Mayús + Espacio**. Empieza a hablar cuando aparezca el contador flotante. El idioma inicial es español.
+2. Pulsa **Ctrl + Mayús + Espacio** o tu atajo personalizado. Empieza a hablar cuando aparezca el contador flotante.
 3. Repite el atajo y mantén activo el mismo campo. La frase nueva sustituye la selección o se inserta en el cursor.
 4. Revisa los dictados en TapBeak. Cada uno comienza en una línea nueva y conserva los cambios anteriores.
 
@@ -73,7 +85,7 @@ Para cancelar, pulsa **Cancelar** en el indicador o **Esc** en TapBeak. Para dic
 
 Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritura, TapBeak conserva el texto. Antes de editarlo, pulsa **Copiar último dictado** para recuperar solo la frase nueva. **Copiar** siempre copia todo el editor. Revisa el destino antes de pegar porque algunas aplicaciones ignoran la entrada automática.
 
-Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. Para cambiar el idioma del dictado, pulsa **Base · Español** debajo del editor.
+Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. Para cambiar el idioma del dictado, pulsa el nombre del modelo y el idioma debajo del editor.
 
 ## Ajustes
 
@@ -172,7 +184,7 @@ En Windows, `npm start` compila el componente de entrada con el compilador de .N
 
 Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
-Ejecuta `npm run test:desktop` para comprobar la voz del asistente, la selección, la edición, el descarte, el reintento, los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
+Ejecuta `npm run test:desktop` para comprobar la guía en dos idiomas, el medidor, la voz del asistente, la selección, la edición, el descarte, el reintento, los ajustes, la bandeja, la cancelación, la corrección de texto y la recuperación del original en Electron, incluso si falla el proveedor. La prueba usa un perfil independiente, micrófonos simulados y un proveedor de prueba. Las pruebas automáticas funcionan sin Ollama.
 
 Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde TapBeak.
 
