@@ -112,6 +112,51 @@ test('custom style applies to one request and never becomes part of the dictated
   assert.ok(!JSON.stringify(requests[1]).includes(instructions))
 })
 
+test('two modes can rewrite the same phrase without sharing instructions or mode names', async () => {
+  const requests = []
+  const ai = createOllama(async (url, init) => {
+    if (url.endsWith('/show')) return Response.json(details)
+    const chat = JSON.parse(init.body)
+    requests.push(JSON.stringify(chat.messages))
+    return Response.json(response(requests.length === 1 ? 'Ana, confirma la cita.' : 'Hola, Ana.\r\nConfirma la cita.'))
+  })
+  const writingModes = [
+    { name: 'SMS', instructions: 'Use a short message.' },
+    { name: 'Email', instructions: 'Start with a greeting.' }
+  ]
+  const values = { ...options, language: 'es', instructions: 'Keep SQL.', writingModes }
+  const raw = 'ana confirma la cita'
+  assert.equal(await ai.improve(raw, { ...values, writingMode: 'SMS' }), 'Ana, confirma la cita.')
+  assert.match(requests[0], /Use a short message/)
+  assert.doesNotMatch(requests[0], /SMS|Start with a greeting|Keep SQL/)
+  assert.equal(await ai.improve(raw, { ...values, writingMode: 'Email' }), 'Hola, Ana.\nConfirma la cita.')
+  assert.match(requests[1], /Start with a greeting/)
+  assert.doesNotMatch(requests[1], /Email|Use a short message|Keep SQL/)
+  assert.ok(requests.every(request => request.includes(raw)))
+})
+
+test('only unchanged starter modes get examples matching the dictation language', async () => {
+  const { starterModes } = require('../src/writing-modes.mjs')
+  const writingModes = starterModes((en, es) => es)
+  const writingMode = 'Correo'
+  const chats = []
+  const ai = createOllama(async (url, init) => {
+    if (url.endsWith('/show')) return Response.json(details)
+    chats.push(JSON.parse(init.body).messages)
+    return Response.json(response('Listo.'))
+  })
+  for (const language of ['es', 'en', 'auto']) {
+    await ai.improve('Ana', { ...options, language, writingModes, writingMode })
+  }
+  assert.match(JSON.parse(chats[0][2].content).text, /Hola, Luis/)
+  assert.match(JSON.parse(chats[1][2].content).text, /Hello Luis/)
+  assert.equal(chats[2].length, 2)
+  writingModes.find(mode => mode.name === writingMode).instructions = 'Escribe todo en mayúsculas.'
+  await ai.improve('Ana', { ...options, language: 'es', writingModes, writingMode })
+  assert.equal(chats[3].length, 2)
+  assert.doesNotMatch(JSON.stringify(chats[3]), /Luis/)
+})
+
 test('language-specific examples never mix languages or override automatic detection', async () => {
   const messages = []
   const ollama = createOllama(async (url, init) => {

@@ -3,13 +3,15 @@ const path = require('node:path')
 const { models, languages } = require('./models')
 const { localName } = require('./ollama')
 const { parseRules } = require('./vocabulary.mjs')
+const { parseModes } = require('./writing-modes.mjs')
 
 const modifiers = ['Control+Shift', 'Control+Alt', 'Alt+Shift']
 const keys = ['Space', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
   ...Array.from({ length: 11 }, (_, i) => 'F' + (i + 1))]
 const shortcuts = new Set(modifiers.flatMap(combo => keys.map(key => combo + '+' + key)))
 
-function preferences(values, dictionary = parseRules(values?.dictionary).rules || []) {
+function preferences(values, dictionary = parseRules(values?.dictionary).rules || [],
+  modes = parseModes(values?.writingModes, values?.writingMode)) {
   const textModel = localName(values?.textModel) ? values.textModel : ''
   return {
     assistantShortcut: values?.assistantShortcut === true,
@@ -20,7 +22,9 @@ function preferences(values, dictionary = parseRules(values?.dictionary).rules |
     language: languages.includes(values?.language) ? values.language : 'es',
     dictionary,
     textModel,
-    improveText: values?.improveText === true && Boolean(textModel),
+    improveText: values?.improveText === true && Boolean(textModel) && !modes.error,
+    writingMode: modes.writingMode || '',
+    writingModes: modes.writingModes,
     instructions: typeof values?.instructions === 'string' && values.instructions.length <= 500 &&
       !values.instructions.includes('\0') ? values.instructions.trim() : '',
     microphoneId: typeof values?.microphoneId === 'string' && values.microphoneId.length <= 256
@@ -85,8 +89,10 @@ function openSettings(file, keyboard, toggle, assist, locale) {
   function save(values) {
     const validation = parseRules(values.dictionary)
     if (validation.error) return validation
+    const modes = parseModes(values.writingModes, values.writingMode)
+    if (modes.error) return modes
     // Only the history dialog can change consent, never a stale settings form.
-    const next = preferences({ ...values, historyEnabled: current.historyEnabled }, validation.rules)
+    const next = preferences({ ...values, historyEnabled: current.historyEnabled }, validation.rules, modes)
     const changed = next.shortcut !== current.shortcut
     // Keep the working binding until both Windows and the profile accept the change.
     const acquired = Boolean((changed || !registered) && next.shortcut && keyboard.register(next.shortcut, toggle))

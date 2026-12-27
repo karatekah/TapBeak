@@ -78,6 +78,18 @@ test('the first command selects the recognition model for the entire take', asyn
 
 const enhanced = { improveText: true, textModel: 'editor:latest' }
 
+test('a multiline email is kept for manual copy without sending line breaks to another app', async () => {
+  let attempted = false
+  const input = { capture: async () => true, insert: async () => { attempted = true; return true } }
+  const email = 'Hola, Ana.\nLa reunión es mañana.'
+  const dictation = createDictation(input, async () => 'ana la reunión es mañana', async () => email)
+  dictation.start(true, { ...enhanced, writingMode: 'Correo' })
+  assert.deepEqual(await dictation.finish(), {
+    text: email, original: 'ana la reunión es mañana', delivery: 'manual'
+  })
+  assert.equal(attempted, false)
+})
+
 test('personal vocabulary applies whole phrases once, before delivery, with a recoverable original', async () => {
   const sent = []
   const raw = 'Una TASA  de café. Tasa de interés. ¡Tap Beak! Tapita, C++, a.b y axb.'

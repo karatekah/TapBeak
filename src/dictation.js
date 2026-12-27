@@ -43,7 +43,9 @@ function createDictation(input, transcribe, improve, history) {
       else delete result.original
     }
     if (take?.target) {
-      const sent = await take.target && active === take && await input.insert(result.text).catch(() => false)
+      // A line break can submit a message in another app. Keep paragraphs in the editor.
+      const sent = !/[\r\n\u2028\u2029]/u.test(result.text) && await take.target &&
+        active === take && await input.insert(result.text).catch(() => false)
       result.delivery = sent ? 'sent' : 'manual'
     }
     if (take?.options?.historyEnabled && active === take && result.text.trim()) {

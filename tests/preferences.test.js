@@ -199,6 +199,42 @@ test('text improvement requires explicit opt-in and a local model, including aft
   assert.equal(readPreferences(file).improveText, false)
 })
 
+test('writing modes survive restarts and direct dictation without replacing legacy instructions', t => {
+  const file = profile(t)
+  fs.writeFileSync(file, JSON.stringify({ textModel: 'editor:latest', improveText: true, instructions: 'Keep SQL.' }))
+  const settings = openSettings(file, keyboard(), () => {})
+  assert.equal(settings.get().writingMode, '')
+  const writingModes = [
+    { name: 'Brief', instructions: 'One sentence.', draft: 'Private' },
+    { name: 'Correo', instructions: 'Tono cordial.' }
+  ]
+  settings.save({ ...settings.get(), writingModes, writingMode: 'Correo' })
+  const saved = readPreferences(file)
+  assert.equal(saved.writingMode, 'Correo')
+  assert.equal(saved.writingModes[1].instructions, 'Tono cordial.')
+  assert.equal(saved.instructions, 'Keep SQL.')
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /Private/)
+  settings.save({ ...saved, improveText: false })
+  assert.equal(readPreferences(file).improveText, false)
+  assert.deepEqual(readPreferences(file).writingModes, saved.writingModes)
+})
+
+test('invalid or duplicate modes cannot erase the last saved setup', t => {
+  const file = profile(t)
+  const settings = openSettings(file, keyboard(), () => {})
+  const style = { name: 'Café', instructions: 'Keep names.' }
+  const saved = settings.save({ writingModes: [style], writingMode: style.name })
+  for (const writingModes of [null, {}, [], [null], [style, { ...style, name: ' CAFE\u0301 ' }],
+    [{ name: 'Café', instructions: '  ' }], [{ name: 'Café', instructions: 'a'.repeat(501) }]]) {
+    assert.equal(settings.save({ ...saved, writingModes }).error, 'writingMode')
+    assert.deepEqual(readPreferences(file).writingModes, [style])
+  }
+  fs.writeFileSync(file, JSON.stringify({ ...saved, improveText: true, textModel: 'editor:latest',
+    writingMode: 'Missing', language: 'fr' }))
+  assert.equal(readPreferences(file).improveText, false)
+  assert.equal(readPreferences(file).language, 'fr')
+})
+
 test('style instructions persist separately from temporary original and corrected phrases', t => {
   const file = profile(t)
   assert.equal(readPreferences(file).instructions, '')
