@@ -10,7 +10,8 @@ import assert from 'node:assert/strict'
 export async function checkLaunch(root, profile) {
   fs.mkdirSync(profile, { recursive: true })
   const prefs = path.join(profile, 'preferences.json')
-  fs.writeFileSync(prefs, JSON.stringify({ shortcut: '', autoInsert: false }))
+  // Upgrade a v1.0 profile with a fixed language and external typing disabled.
+  fs.writeFileSync(prefs, JSON.stringify({ language: 'es', shortcut: '', autoInsert: false }))
   const sample = process.env.SPEECH_TEST_WAV
   const args = ['--user-data-dir=' + profile, '--remote-debugging-port=0', '--configure',
     '--disable-background-networking', '--use-fake-device-for-media-stream']
@@ -62,9 +63,16 @@ export async function checkLaunch(root, profile) {
     assert.equal(await run('document.title'), 'TapBeak')
     assert.ok(await run('document.querySelector("header img").naturalWidth > 0'))
     console.log('Settings ready in', Math.round(performance.now() - started), 'ms')
-    assert.ok(await run('!improveText.checked && !assistantKey.checked && language.value === "es" && !modifiers.value'))
+    assert.ok(await run('welcome.hidden && !autoInsert.checked && !improveText.checked && !assistantKey.checked && language.value === "es" && !modifiers.value'))
+    await run('dictionaryTab.click(); ruleList.querySelector(".heard").value = "tap beak"; ruleList.querySelector(".written").value = "TapBeak"')
     await run('saveSettings.click()')
     await wait(() => run('settings.hidden'), 'save')
+    const saved = JSON.parse(fs.readFileSync(prefs, 'utf8'))
+    assert.deepEqual(saved.dictionary, [{ heard: 'tap beak', written: 'TapBeak' }])
+    assert.equal(saved.shortcut, '')
+    assert.equal(saved.autoInsert, false)
+    assert.equal(saved.language, 'es')
+    console.log('PASS packaged v1.0 settings migration and personal dictionary')
     assert.ok(await run('window.dictation.prepare().then(r => r.ready)'))
     await run('window.dictation.indicate("idle")')
     for (let i = 0; i < 3; i++) {

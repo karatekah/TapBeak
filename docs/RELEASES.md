@@ -1,4 +1,44 @@
-# TapBeak 1.0.0 for Windows
+# TapBeak 1.0.2 for Windows
+
+[Español](es/RELEASES.md)
+
+## Personal dictionary
+
+Open **Settings → Dictionary** to add up to 200 local word or phrase pairs. For example, turn “tap beak” into “TapBeak” in new dictations. Rules respect word boundaries and work without Ollama. **View original** recovers the unedited transcript.
+
+## Install or upgrade
+
+[TapBeak-1.0.2-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe) · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.2/TapBeak-1.0.2-win-x64.exe.sha256) · [Installation guide](../README.md#quick-start)
+
+To upgrade from v1.0.0 or v1.0.1, quit TapBeak from the system tray and run the installer. Your saved settings carry over. The Windows 11 x64 installer includes Whisper Base and is unsigned. Check the SHA-256 before opening it.
+
+Rules only affect new dictations. TapBeak saves them in your local profile and keeps audio and transcripts in memory. Restoring a phrase in TapBeak leaves text already sent to another application untouched.
+
+## Validation
+
+All 55 automated tests and 14 Windows input checks passed. In English and Spanish we checked that the dictionary saves changes, leaves earlier text alone and lets you restore the original phrase. The packaged app preserved existing preferences and transcribed a speech sample offline.
+
+<!-- release-history -->
+
+## TapBeak 1.0.1 for Windows
+
+[Español](es/RELEASES.md)
+
+### First dictation
+
+TapBeak suggests your Windows language on a new profile. Choose another language or enable automatic detection, check your shortcut and try the microphone with a live level meter. The first test phrase stays in TapBeak. You can skip the guide.
+
+### Install or upgrade
+
+[TapBeak-1.0.1-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe) · [SHA-256](https://github.com/karatekah/TapBeak/releases/download/v1.0.1/TapBeak-1.0.1-win-x64.exe.sha256) · [Installation guide](../README.md#quick-start)
+
+To upgrade from v1.0.0, quit TapBeak from the system tray and run the installer. Your saved settings carry over. The Windows 11 x64 installer includes Whisper Base and is unsigned. Check the SHA-256 before opening it.
+
+### Validation
+
+All 51 automated tests passed. We tested the guide in English and Spanish, then verified startup, offline transcription and recovery from a missing engine in an isolated installation.
+
+## TapBeak 1.0.0 for Windows
 
 [Español](es/RELEASES.md)
 
@@ -6,19 +46,19 @@ The first Windows 11 x64 installer includes Whisper Base, the offline speech eng
 
 SpeechToText is now TapBeak. The first stable release brings the toucan to the app, Start menu and system tray. Existing SpeechToText settings are reused unless you already have a configured TapBeak profile. The code is available under the [MIT license](../LICENSE).
 
-## Try it
+### Try it
 
 - Press **Ctrl + Shift + Space** to start and stop dictation in a compatible field. Use **Record** to keep the text in the editor.
 - Select **Base · Spanish** to switch languages, enable automatic detection or download Tiny or Small.
 - Use **Settings → Text** for optional correction and assistant features. They require a local Ollama chat model. The assistant shortcut **Ctrl + Shift + Enter** is off by default. Review results before applying them.
 
-## Files and limitations
+### Files and limitations
 
 Download [TapBeak-1.0.0-win-x64.exe](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe) and [TapBeak-1.0.0-win-x64.exe.sha256](https://github.com/karatekah/TapBeak/releases/download/v1.0.0/TapBeak-1.0.0-win-x64.exe.sha256) together. Compare the SHA-256 values using the [installation instructions](../README.md#quick-start). The installer has no code-signing certificate. A matching checksum checks file integrity, not publisher identity.
 
 TapBeak keeps recordings and drafts in memory. Copy important text before quitting. It skips password fields and cannot type into every Windows control. Use **Copy latest dictation** if insertion fails. Optional text models can misinterpret instructions. Review names and figures.
 
-## Validation
+### Validation
 
 On Windows 11 x64, 50 automated tests and 14 Windows input checks passed. We also tested the interface in English and Spanish, installed and uninstalled the app through the setup wizard, and verified the Start menu shortcut and uninstall entry.
 

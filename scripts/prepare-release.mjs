@@ -36,7 +36,10 @@ for (const dir of ['docs', 'docs/es']) {
       assert.ok(fs.existsSync(target), 'Broken link: ' + target)
     }
   }
-  const notes = fs.readFileSync(release, 'utf8').trim()
+  // Keep previous releases in the guide without republishing their download links.
+  const notes = fs.readFileSync(release, 'utf8').split('<!-- release-history -->')[0].trim()
+  assert.ok(notes.startsWith('# TapBeak ' + pkg.version + ' '), 'Unexpected release version in ' + release)
+  assert.ok(notes.includes('](' + download + ')'), 'Missing installer in current release notes')
   const base = repo + '/blob/' + tag + '/' + dir + '/'
   body.push(notes.replace(/\]\(([^)]+)\)/g, (_, link) => '](' + new URL(link, base).href + ')'))
 }
