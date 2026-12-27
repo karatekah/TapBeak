@@ -121,9 +121,27 @@ test('existing profiles start with Base and only catalog model IDs persist', t =
   }
 })
 
-test('the spoken language defaults to Spanish and remembers a fixed language or automatic detection', t => {
+test('only new profiles suggest the Windows language and need the first dictation guide', t => {
   const file = profile(t)
-  assert.equal(readPreferences(file).language, 'es')
+  for (const [locale, expected] of [['en-US', 'en'], ['es-PE', 'es'], ['pt-BR', 'pt'],
+    ['zh-Hant-TW', 'zh'], ['nb-NO', 'no'], ['qu-PE', 'auto'], ['', 'auto']]) {
+    const settings = openSettings(file, keyboard(), () => {}, () => {}, locale)
+    assert.equal(settings.get().language, expected)
+    assert.equal(settings.get().firstRun, true)
+  }
+  fs.writeFileSync(file, JSON.stringify({
+    language: 'de', shortcut: 'Control+Alt+D', microphoneId: 'usb-mic', autoInsert: false
+  }))
+  const updated = openSettings(file, keyboard(), () => {}, () => {}, 'en-US').get()
+  assert.equal(updated.firstRun, false)
+  assert.equal(updated.language, 'de')
+  assert.equal(updated.shortcut, 'Control+Alt+D')
+  assert.equal(updated.microphoneId, 'usb-mic')
+  assert.equal(updated.autoInsert, false)
+})
+
+test('recognition remembers a fixed language or automatic detection', t => {
+  const file = profile(t)
   const settings = openSettings(file, keyboard(), () => {})
   for (const language of ['en', 'it', 'pt', 'ja', 'haw', 'auto']) {
     settings.save({ ...settings.get(), model: 'small', language })

@@ -123,7 +123,7 @@ async function start() {
   }, () => {
     if (page.isDestroyed() || page.isLoading()) return
     page.send('assistant:toggle')
-  })
+  }, app.getPreferredSystemLanguages()[0] || app.getLocale())
   page.ipc.on('assistant:show', () => {
     if (window.isMinimized()) window.restore()
     window.show()

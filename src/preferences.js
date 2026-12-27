@@ -34,12 +34,25 @@ function selectProfile(appData, userData) {
   return fs.existsSync(path.join(previous, 'preferences.json')) ? previous : userData
 }
 
-function readPreferences(file) {
+function suggestedLanguage(locale) {
+  if (!locale) return 'auto'
+  try {
+    const code = new Intl.Locale(locale).language
+    // Whisper uses the older language tokens for these Windows locales.
+    const language = { nb: 'no', fil: 'tl', jv: 'jw' }[code] || code
+    return languages.includes(language) ? language : 'auto'
+  } catch {
+    return 'auto'
+  }
+}
+
+function readPreferences(file, locale) {
   try {
     return preferences(JSON.parse(fs.readFileSync(file, 'utf8')))
   } catch (error) {
     // Only a fresh profile should enable external typing by default.
-    return preferences({ autoInsert: error.code === 'ENOENT' })
+    if (error.code !== 'ENOENT') return preferences()
+    return { ...preferences({ autoInsert: true, language: suggestedLanguage(locale) }), firstRun: true }
   }
 }
 
@@ -51,15 +64,15 @@ function savePreferences(file, values) {
   return next
 }
 
-function openSettings(file, keyboard, toggle, assist) {
+function openSettings(file, keyboard, toggle, assist, locale) {
   const combo = 'Control+Shift+Enter'
-  let current = readPreferences(file)
+  let current = readPreferences(file, locale)
   let registered = Boolean(current.shortcut && keyboard.register(current.shortcut, toggle))
 
   let assistantRegistered = current.assistantShortcut && keyboard.register(combo, assist)
 
   function get() {
-    return { ...current, registered, assistantRegistered }
+    return { ...current, firstRun: current.firstRun === true, registered, assistantRegistered }
   }
 
   function save(values) {
