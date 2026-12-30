@@ -16,7 +16,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 **[Download the latest stable installer and SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [History](#local-history) · [Settings](#settings) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [History](#local-history) · [Settings](#settings) · [GPU](#gpu-acceleration) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 ### Install on Windows 11 x64
 
-This guide covers v1.0.4. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3 and writing modes v1.0.4.
+This guide covers v1.0.5, which adds optional GPU acceleration. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3 and writing modes v1.0.4.
 
 1. Download the Windows installer and the matching `.exe.sha256` file from [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). For a local build, find both files in `dist/`.
 2. In the download folder, check the files with PowerShell. The installer is unsigned. Compare the hash with the published value before opening it.
@@ -54,7 +54,7 @@ npm run setup
 npm start
 ```
 
-The first setup needs internet access. It downloads Electron, the CPU build of [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907) and the [multilingual Base model](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) (about 141 MiB). After setup, run **`npm start`** offline from the project folder.
+The first setup needs internet access. It downloads Electron, the CPU build of [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), the [ggml Vulkan module](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) and the [multilingual Base model](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) (about 141 MiB). After setup, run **`npm start`** offline from the project folder.
 
 ## First dictation
 
@@ -124,7 +124,7 @@ Enable **Close to system tray** to keep your draft and shortcut available when y
 Open **Settings → Recognition** or click the model and language below the editor. Choose one of 99 languages or **Auto-detect** to identify the language of each recording. For short phrases, choose a specific language. The app transcribes speech in its original language.
 
 <p align="center">
-  <img src="docs/assets/recognition.png" width="460" alt="Dictation language and the Tiny, Base and Small model controls" />
+  <img src="docs/assets/recognition.png" width="460" alt="Recognition settings showing GPU acceleration, last dictation time and Whisper Base" />
 </p>
 
 Select an installed model and press **Save**. The next recording uses your new settings.
@@ -138,6 +138,25 @@ Select an installed model and press **Save**. The next recording uses your new s
 **Download** requires an internet connection. The app checks the size and SHA-256 checksum before making the model available in `.local/`. You can keep dictating with the current model during a download. **Stop download** discards the partial file.
 
 To reclaim disk space, select **Remove** and confirm. To remove the active model, save a different one first. Closing Settings with **Cancel** discards preference changes. Downloads and removals take effect immediately.
+
+#### GPU acceleration
+
+TapBeak starts on **CPU** on both new and upgraded profiles. To try your graphics card, open **Settings → Recognition**, turn on **GPU acceleration** and select **Save**. This setting affects Whisper dictation and spoken assistant instructions. Ollama chooses its own processor.
+
+1. Record a phrase, then open **Recognition** again by clicking the model below the editor. The line beneath the switch shows the processor and elapsed time for your last dictation in this session. It includes Whisper startup and any retry. It excludes recording, text rewriting and insertion.
+2. Compare **CPU** and **GPU** on your PC. Your graphics driver needs to support Vulkan. The first GPU run may take longer while the driver prepares shaders. A GPU can use more memory or take longer, especially on short phrases.
+3. **CPU fallback** means the CPU finished the dictation. If the GPU process fails or times out, TapBeak retries once with the same audio in memory, model and language. A missing device or driver failure keeps the app on CPU for the rest of the session. Quit from the tray and reopen to try again, or turn the switch off to keep using CPU.
+
+Run `npm run benchmark:gpu` from a prepared source checkout to compare the same short and long speech samples on both processors. This uses an installed Spanish or English Windows voice, leaves the microphone off and keeps the audio in memory. After a warm-up it alternates the order across three rounds, reports elapsed time and peak process working set, and flags differences in the transcripts. It stops if Vulkan is unavailable so a CPU fallback cannot be counted as a GPU result. Use `npm run benchmark:gpu -- -Model small` to test another installed model.
+
+**Local Whisper Base benchmark.** These are medians of three rounds on Windows 11 x64 with a Ryzen 7 4700U, its integrated Radeon GPU and the Microsoft Sabina synthetic voice. RAM is the Whisper process peak working set. It excludes separate video memory. System load varied during the test. The range shows the shortest and longest measured times.
+
+| Audio | Processor | Median | Range | Process RAM |
+| ---: | --- | ---: | ---: | ---: |
+| 5.3 s | CPU | 6.20 s | 3.19–14.82 s | 299.6 MiB |
+| 5.3 s | GPU | 4.26 s | 3.40–8.06 s | 462.2 MiB |
+| 46.9 s | CPU | 66.29 s | 26.51–120.54 s | 358.9 MiB |
+| 46.9 s | GPU | 20.42 s | 18.33–20.42 s | 486.8 MiB |
 
 ### Personal dictionary
 
@@ -210,7 +229,7 @@ The Windows helper checks the foreground window and focused field. It uses the n
 
 ## Build the Windows installer
 
-After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries. The smoke test launches the packaged app with a temporary profile, simulated microphone and a loopback debugging port. It measures startup, checks preferences, cancels three recordings and verifies the repair instructions when the engine is missing. To test transcription, saved modes and history across four launches, set the SPEECH_TEST_WAV environment variable to the path of a disposable speech sample of roughly five seconds before running the test.
+After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries. The smoke test launches the packaged app with a temporary profile, simulated microphone and a loopback debugging port. It measures startup, checks preferences, cancels three recordings and verifies the repair instructions when the engine is missing. To test transcription, fallback without the Vulkan module, saved modes and history across four launches, set the SPEECH_TEST_WAV environment variable to the path of a disposable speech sample of roughly five seconds before running the test.
 
 Run `npm run release:prepare` after testing. It checks the local documentation links and installer checksum, then writes bilingual GitHub release notes to `dist/` without publishing.
 
@@ -220,7 +239,7 @@ On Windows, `npm start` builds the local input helper with the .NET Framework co
 
 Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
 
-Run `npm run test:desktop` to check the guide in two languages, microphone, settings, tray behavior, cancellation, dictionary, history and assistant. It also creates and edits two modes, applies them to the same dictation, restores the original, simulates an Ollama failure and switches back to direct dictation. It uses a separate profile, simulated microphones and a test provider.
+Run `npm run test:desktop` to check the guide in two languages, GPU preference, microphone, settings, tray behavior, cancellation, dictionary, history and assistant. It also creates and edits two modes, applies them to the same dictation, restores the original, simulates an Ollama failure and switches back to direct dictation. It uses a separate profile, simulated microphones and a test provider.
 
 For a manual check, dictate twice into Notepad. Only the second phrase should be added on the second run. Start another dictation and switch windows during transcription. Neither window should receive the phrase. Recover it from TapBeak instead.
 

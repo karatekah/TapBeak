@@ -1,24 +1,46 @@
-# TapBeak 1.0.4 for Windows
+# TapBeak 1.0.5 for Windows
 
 [Español](es/RELEASES.md)
 
-## AI writing modes
+## Optional GPU acceleration
+
+Open **Settings → Recognition** to turn on **GPU acceleration**. Dictate a phrase and reopen that tab to see the processor and time for your last dictation. CPU remains the default. The installer includes the Vulkan module for compatible graphics drivers.
+
+If GPU processing fails or times out, TapBeak retries the same audio in memory on CPU. You can keep dictating without changing the model, repeating the phrase or enabling history.
+
+## Install or upgrade
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [GPU setup and benchmark](../README.md#gpu-acceleration)
+
+Quit TapBeak from the tray before upgrading. Verify the SHA-256 before running the unsigned Windows 11 x64 installer. It includes Whisper Base and works offline without a dedicated graphics card.
+
+## Validation
+
+We tested Whisper Base on a Ryzen 7 4700U and its integrated Radeon GPU. Across three measured rounds, the median time for a 5.3-second phrase was 6.20 s on CPU and 4.26 s on GPU. For 46.9 seconds of speech it was 66.29 s on CPU and 20.42 s on GPU. Results depend on hardware and system load. The GPU used more RAM on this PC.
+
+The packaged app transcribed with Vulkan and recovered on CPU with its GPU module removed. We also verified the same audio was retried after a simulated crash and that a recovered phrase was delivered only once.
+
+<!-- release-history -->
+
+## TapBeak 1.0.4 for Windows
+
+[Español](es/RELEASES.md)
+
+### AI writing modes
 
 Choose **Short message**, **Email** or **Formal** above **Record**. TapBeak uses your local Ollama model to rewrite the next dictation. Choose **Manage modes…** to edit these styles or create your own. **Correction** keeps the instructions you saved in previous versions.
 
 **Direct dictation** works without Ollama and keeps your personal dictionary active. If the model fails, TapBeak keeps the transcription and applies your dictionary. **View original** lets you recover the last changed phrase even with history off. Results with line breaks stay in the editor for copying.
 
-## Install or upgrade
+### Install or upgrade
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [Writing modes](../README.md#text)
 
 Quit TapBeak from the tray before upgrading. Check the SHA-256 before opening the unsigned Windows 11 x64 installer. It includes Whisper Base. AI writing modes require a separate local Ollama model.
 
-## Validation
+### Validation
 
 All 68 automated tests and 14 Windows input checks passed. We tested the controls in English and Spanish, compared styles with Qwen2.5 0.5B in Ollama and verified recovery after a simulated outage. An isolated upgrade from v1.0.3 preserved previous instructions and the new mode survived a restart.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.3 for Windows
 

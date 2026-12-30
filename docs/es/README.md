@@ -16,7 +16,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 **[Descargar el instalador estable y su SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [GPU](#aceleración-por-gpu) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-Esta guía corresponde a la v1.0.4. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3 y los modos de escritura desde la v1.0.4.
+Esta guía corresponde a la v1.0.5, que añade aceleración opcional por GPU. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3 y los modos de escritura desde la v1.0.4.
 
 1. Descarga el instalador de Windows y su archivo `.exe.sha256` desde [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). Si compilaste la aplicación, encontrarás ambos archivos en `dist/`.
 2. Comprueba la descarga con PowerShell desde la carpeta de descargas. El instalador no está firmado. Compara el valor con el publicado antes de abrirlo.
@@ -54,7 +54,7 @@ npm run setup
 npm start
 ```
 
-La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) de unos 141 MiB. Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
+La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), el [módulo Vulkan de ggml](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) de unos 141 MiB. Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
 
 ## Primer dictado
 
@@ -124,7 +124,7 @@ Activa **Seguir en segundo plano** para conservar el texto y el atajo al cerrar 
 Abre **Ajustes → Reconocimiento** o pulsa el modelo y el idioma debajo del editor. Elige uno de los 99 idiomas o selecciona **Automático** para detectar el idioma de cada grabación. Para frases cortas, conviene elegir un idioma concreto. La aplicación transcribe en el idioma original.
 
 <p align="center">
-  <img src="../assets/recognition-es.png" width="460" alt="Idioma del dictado y controles de los modelos Tiny, Base y Small" />
+  <img src="../assets/recognition-es.png" width="460" alt="Reconocimiento con GPU activada, tiempo del último dictado y Whisper Base seleccionado" />
 </p>
 
 Elige un modelo instalado y pulsa **Guardar**. El próximo dictado usará los nuevos ajustes.
@@ -138,6 +138,25 @@ Elige un modelo instalado y pulsa **Guardar**. El próximo dictado usará los nu
 **Descargar** requiere internet. La aplicación comprueba el tamaño y la suma SHA-256 antes de habilitar el modelo en `.local/`. Puedes seguir dictando con el modelo actual mientras se descarga otro. **Detener descarga** descarta el archivo parcial.
 
 Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo actual, guarda otro primero. Al cerrar Ajustes con **Cancelar** descartas los cambios de preferencias. Las descargas y eliminaciones se aplican de inmediato.
+
+#### Aceleración por GPU
+
+TapBeak empieza en **CPU**, también al actualizar. Para probar tu tarjeta gráfica, abre **Ajustes → Reconocimiento**, activa **Aceleración por GPU** y pulsa **Guardar**. El ajuste se aplica al dictado de Whisper y a las instrucciones de voz del asistente. Ollama elige su propio procesador.
+
+1. Graba una frase y pulsa el nombre del modelo debajo del editor para volver a **Reconocimiento**. Bajo el interruptor verás el procesador y el tiempo del último dictado de la sesión. La medición incluye el arranque de Whisper y cualquier reintento. Excluye la grabación, la redacción con IA y la inserción.
+2. Compara **CPU** y **GPU** en tu equipo. El controlador gráfico debe admitir Vulkan. La primera ejecución puede tardar más mientras el controlador prepara la GPU. Según el equipo y la duración de la frase, la GPU puede usar más memoria o tardar más que la CPU.
+3. **CPU de respaldo** indica que la CPU terminó el dictado. Si el proceso de GPU falla o agota su tiempo, TapBeak reintenta una vez con el mismo audio en memoria, modelo e idioma. Si falta un dispositivo compatible o falla el controlador, la aplicación sigue en CPU durante la sesión. Sal desde la bandeja y vuelve a abrir TapBeak para probar de nuevo, o desactiva el interruptor para seguir en CPU.
+
+Desde el proyecto ya preparado, ejecuta `npm run benchmark:gpu` para comparar ambos procesadores con las mismas muestras corta y larga. La prueba usa una voz de Windows en español o inglés, mantiene el micrófono apagado y conserva el audio en memoria. Tras un calentamiento alterna el orden durante tres rondas, mide el tiempo y el pico de RAM del proceso y avisa si las transcripciones difieren. Si Vulkan no está disponible, detiene la comparación para evitar atribuir a la GPU los resultados de la CPU. Con `npm run benchmark:gpu -- -Model small` puedes probar otro modelo instalado.
+
+**Medición local con Whisper Base.** Estas son las medianas de tres rondas en Windows 11 x64 con un Ryzen 7 4700U, su Radeon integrada y la voz sintética Microsoft Sabina. La RAM es el pico del conjunto de trabajo de Whisper. No incluye la memoria gráfica dedicada. La carga del equipo varió durante la prueba. El intervalo recoge el tiempo mínimo y máximo de cada serie.
+
+| Audio | Procesador | Mediana | Intervalo | RAM del proceso |
+| ---: | --- | ---: | ---: | ---: |
+| 5,3 s | CPU | 6,20 s | 3,19–14,82 s | 299,6 MiB |
+| 5,3 s | GPU | 4,26 s | 3,40–8,06 s | 462,2 MiB |
+| 46,9 s | CPU | 66,29 s | 26,51–120,54 s | 358,9 MiB |
+| 46,9 s | GPU | 20,42 s | 18,33–20,42 s | 486,8 MiB |
 
 ### Diccionario personal
 
@@ -210,7 +229,7 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 ## Compilar el instalador de Windows
 
-Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para probar la transcripción, los modos guardados y el historial durante cuatro arranques, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
+Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para probar la transcripción, la recuperación sin el módulo Vulkan, los modos guardados y el historial durante cuatro arranques, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
 
 Después de las pruebas, ejecuta `npm run release:prepare`. Verifica los enlaces locales y la suma del instalador y prepara las notas bilingües para GitHub en `dist/` sin publicar.
 
@@ -220,7 +239,7 @@ En Windows, `npm start` compila el componente de entrada con el compilador de .N
 
 Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
-Ejecuta `npm run test:desktop` para probar la guía en dos idiomas, el micrófono, los ajustes, la bandeja, la cancelación, el diccionario, el historial y el asistente. También comprueba la creación y edición de dos modos, su aplicación al mismo dictado, la recuperación del original, el fallo de Ollama y la vuelta al dictado directo. Usa un perfil independiente, micrófonos simulados y un proveedor de prueba.
+Ejecuta `npm run test:desktop` para probar la guía en dos idiomas, la preferencia de GPU, el micrófono, los ajustes, la bandeja, la cancelación, el diccionario, el historial y el asistente. También comprueba la creación y edición de dos modos, su aplicación al mismo dictado, la recuperación del original, el fallo de Ollama y la vuelta al dictado directo. Usa un perfil independiente, micrófonos simulados y un proveedor de prueba.
 
 Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda vez debe añadirse solo la nueva frase. Inicia otro dictado y cambia de ventana durante la transcripción. Ninguna de las dos ventanas debe recibir la frase. Recupérala desde TapBeak.
 
