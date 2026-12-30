@@ -9,6 +9,7 @@ const { createOllama } = require('./ollama')
 const { selectProfile, openSettings, modifiers, keys } = require('./preferences')
 const { attachTray } = require('./tray')
 const { attachUpdates } = require('./desktop-updates')
+const { attachImports } = require('./file-import')
 
 if (!app.commandLine.hasSwitch('user-data-dir')) {
   const current = app.getPath('userData')
@@ -122,14 +123,15 @@ async function start() {
   page.on('render-process-gone', closeAssistant)
   window.on('closed', closeAssistant)
   let guiding
+  const imports = attachImports(window, () => settings.get(), () => guiding || assistantOpen || recording)
   const settings = openSettings(preferencesFile, globalShortcut, () => {
-    if (assistantOpen || page.isDestroyed() || page.isLoading()) return
+    if (imports.active || assistantOpen || page.isDestroyed() || page.isLoading()) return
     const options = settings.get()
     // Even with another window focused, a practice take never captures a target.
     if (!guiding) dictation.start(options.autoInsert && !window.isFocused(), options)
     page.send('dictation:toggle')
   }, () => {
-    if (page.isDestroyed() || page.isLoading()) return
+    if (imports.active || page.isDestroyed() || page.isLoading()) return
     page.send('assistant:toggle')
   }, app.getPreferredSystemLanguages()[0] || app.getLocale())
   guiding = settings.get().firstRun
@@ -157,7 +159,7 @@ async function start() {
   page.ipc.handle('assistant:transcribe', async (_, samples) => ({
     text: await transcribe(samples, settings.get())
   }))
-  const updates = attachUpdates(window, settings, () => recording || Boolean(request))
+  const updates = attachUpdates(window, settings, () => recording || Boolean(request) || imports.active)
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages, historyLimit,
@@ -195,13 +197,14 @@ async function start() {
   page.ipc.on('models:cancel', (_, id) => library.cancel(id))
   app.on('before-quit', event => {
     if (event.defaultPrevented) return
-    const cleanup = [library.cancel(), updates.cancel()].filter(Boolean)
+    const cleanup = [library.cancel(), updates.cancel(), imports.cancel()].filter(Boolean)
     if (!cleanup.length) return
     event.preventDefault()
     Promise.allSettled(cleanup).then(() => app.quit())
   })
   page.ipc.handle('models:remove', (_, id) => library.remove(id, settings.get().model))
   page.ipc.handle('dictation:prepare', async () => {
+    if (imports.active) return { ready: false, error: 'engine' }
     const { model, microphoneId } = dictation.start(false, settings.get())
     return { ...await checkRecognition(model), microphoneId }
   })
