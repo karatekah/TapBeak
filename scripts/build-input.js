@@ -27,3 +27,11 @@ if (!test && modified(verifier) < Math.max(modified(updateSource), modified(__fi
     '/nologo', '/platform:x64', '/target:winexe', '/out:' + verifier, updateSource
   ], { stdio: 'inherit', windowsHide: true })
 }
+
+const reader = path.resolve('.local', 'media-reader.exe')
+const mediaSource = path.resolve('src', 'MediaReader.cs')
+if (!test && modified(reader) < Math.max(modified(mediaSource), modified(__filename))) {
+  execFileSync(path.join(framework, 'csc.exe'), [
+    '/nologo', '/platform:x64', '/out:' + reader, mediaSource
+  ], { stdio: 'inherit', windowsHide: true })
+}

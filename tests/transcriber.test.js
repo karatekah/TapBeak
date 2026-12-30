@@ -38,6 +38,44 @@ function engine(replies) {
   return { calls, recognize }
 }
 
+test('file imports request in-memory cue times and skip silent audio', async () => {
+  const { recognize, calls } = engine([{
+    text: '1\r\n00:00:01,100 --> 00:00:02,050\r\n Hello!\r\n\r\n2\r\n00:00:02,100 --> 00:00:05,000\r\n Second\nline.\r\n\r\n'
+  }])
+  const options = { timestamps: true, language: 'en' }
+  assert.deepEqual(await recognize(new Float32Array(16000), options), [])
+  assert.deepEqual(await recognize(new Float32Array(80000).fill(0.25), options), [
+    { startMs: 1100, endMs: 2050, text: 'Hello!' },
+    { startMs: 2100, endMs: 5000, text: 'Second line.' }
+  ])
+  assert.equal(calls.length, 1)
+  assert.ok(calls[0].args.includes('-osrt'))
+  assert.equal(calls[0].args[calls[0].args.indexOf('-of') + 1], '-')
+})
+
+test('cancelling a GPU file import stops recognition without retrying or disabling GPU', async () => {
+  const controller = new AbortController()
+  const calls = []
+  const recognize = createTranscriber((file, args, { signal }, done) => ({
+    stdin: {
+      on() {},
+      end() {
+        calls.push({ args, signal })
+        if (calls.length > 1) return done(null, 'OK', 'whisper_backend_init_gpu: using Vulkan0 backend')
+        controller.abort()
+        done(new Error('stopped'))
+      }
+    }
+  }))
+  const samples = new Float32Array(16000).fill(0.1)
+  const options = { useGpu: true, signal: controller.signal, timestamps: true }
+  await assert.rejects(recognize(samples, options), { name: 'AbortError' })
+  assert.equal(calls[0].signal, controller.signal)
+  assert.equal(await recognize(samples, { useGpu: true }), 'OK')
+  assert.equal(calls.length, 2)
+  assert.ok(!calls[1].args.includes('-ng'))
+})
+
 test('an opt-in dictation reports GPU only when Whisper actually used Vulkan', async () => {
   const { recognize, calls } = engine([{
     text: '  Una\nfrase.\n', log: 'whisper_backend_init_gpu: using Vulkan0 backend\n'
