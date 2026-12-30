@@ -78,6 +78,25 @@ test('the first command selects the recognition model for the entire take', asyn
 
 const enhanced = { improveText: true, textModel: 'editor:latest' }
 
+test('a recovered take exposes recognition time but delivers and saves only the final phrase', async () => {
+  const sent = []
+  const saved = []
+  const input = { capture: async () => true, insert: async text => { sent.push(text); return true } }
+  const stats = { backend: 'cpu', gpuFallback: true, elapsedMs: 2100 }
+  const dictation = createDictation(input, async (_, options, report) => {
+    assert.equal(options.useGpu, true)
+    report(stats)
+    return 'hola'
+  }, async () => 'Hola.', { append: async text => saved.push(text) })
+  dictation.start(true, { ...enhanced, historyEnabled: true, useGpu: true })
+  dictation.start(false, { useGpu: false })
+  assert.deepEqual(await dictation.finish(), {
+    text: 'Hola.', original: 'hola', recognition: stats, delivery: 'sent'
+  })
+  assert.deepEqual(sent, ['Hola.'])
+  assert.deepEqual(saved, ['Hola.'])
+})
+
 test('a multiline email is kept for manual copy without sending line breaks to another app', async () => {
   let attempted = false
   const input = { capture: async () => true, insert: async () => { attempted = true; return true } }

@@ -1,8 +1,16 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
-const { transcribe } = require('../src/transcriber')
+const { readFileSync } = require('node:fs')
+const { hash } = require('node:crypto')
+const { createTranscriber, transcribe } = require('../src/transcriber')
 const { library } = require('../src/models')
+
+test('Windows setup isolates the verified Vulkan plugin from CPU auto-discovery', t => {
+  if (process.platform !== 'win32') return t.skip('Windows runtime')
+  const plugin = readFileSync('.local/gpu/ggml-vulkan.dll')
+  assert.equal(hash('sha256', plugin), '9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c')
+})
 
 test('empty input and silence produce no text, even without a model', async () => {
   assert.equal(await transcribe(new Float32Array()), '')
@@ -12,6 +20,100 @@ test('empty input and silence produce no text, even without a model', async () =
 test('unsupported language codes never reach the engine', async () => {
   const samples = new Float32Array(8000).fill(0.1)
   await assert.rejects(transcribe(samples, { language: '--translate' }), /Unknown language/)
+})
+
+// Replace only the Windows process boundary. Capture exactly what the CLI receives on stdin.
+function engine(replies) {
+  const calls = []
+  const recognize = createTranscriber((file, args, options, done) => ({
+    stdin: {
+      on() {},
+      end(wav) {
+        calls.push({ args, options, wav: Buffer.from(wav) })
+        const { error, text, log } = replies.shift()
+        done(error, text, log)
+      }
+    }
+  }))
+  return { calls, recognize }
+}
+
+test('an opt-in dictation reports GPU only when Whisper actually used Vulkan', async () => {
+  const { recognize, calls } = engine([{
+    text: '  Una\nfrase.\n', log: 'whisper_backend_init_gpu: using Vulkan0 backend\n'
+  }])
+  let stats
+  const samples = new Float32Array(16000).fill(0.2)
+  assert.equal(await recognize(samples, { useGpu: true }, value => { stats = value }), 'Una frase.')
+  assert.equal(stats.backend, 'gpu')
+  assert.equal(stats.gpuFallback, false)
+  assert.ok(stats.elapsedMs >= 0)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].args.includes('-ng'), false)
+  assert.equal(calls[0].options.env.GGML_BACKEND_PATH, 'gpu/ggml-vulkan.dll')
+  assert.ok(calls[0].options.timeout > 0)
+})
+
+test('a GPU crash retries the identical audio and language once in an isolated CPU process', async () => {
+  const { recognize, calls } = engine([
+    { error: new Error('Device lost'), text: 'Partial' },
+    { text: 'Complete.' }, { text: 'Another take.' }
+  ])
+  const samples = new Float32Array(24000).fill(0.125)
+  samples[23000] = -1
+  const options = { useGpu: true, language: 'en' }
+  const reports = []
+  assert.equal(await recognize(samples, options, result => reports.push(result)), 'Complete.')
+  assert.equal(reports.length, 1)
+  assert.equal(reports[0].backend, 'cpu')
+  assert.equal(reports[0].gpuFallback, true)
+  assert.equal(calls.length, 2)
+  assert.deepEqual(calls[1].wav, calls[0].wav)
+  assert.equal(calls[1].wav.readInt16LE(44 + 23000 * 2), -32767)
+  assert.equal(calls[1].args.includes('-ng'), true)
+  assert.equal(calls[1].options.env.GGML_BACKEND_PATH, undefined)
+  for (const { args } of calls) {
+    assert.equal(args[args.indexOf('-l') + 1], 'en')
+    assert.equal(args[args.indexOf('-m') + 1], 'ggml-base.bin')
+  }
+  assert.equal(await recognize(samples, options), 'Another take.')
+  assert.ok(calls[2].args.includes('-ng'), 'do not repeatedly hit a broken driver in the same session')
+})
+
+test('a driverless PC accepts Whisper’s own CPU fallback without duplicating the take', async () => {
+  const { recognize, calls } = engine([
+    { text: 'Local.', log: 'whisper_backend_init_gpu: no GPU found' },
+    { text: 'Next.' }
+  ])
+  const samples = new Float32Array(8000).fill(0.2)
+  let stats
+  assert.equal(await recognize(samples, { useGpu: true }, value => { stats = value }), 'Local.')
+  assert.equal(stats.backend, 'cpu')
+  assert.ok(stats.gpuFallback)
+  assert.equal(await recognize(samples, { useGpu: true }), 'Next.')
+  assert.equal(calls.length, 2)
+  assert.ok(calls[1].args.includes('-ng'))
+})
+
+test('an empty GPU result gets a CPU check and a failed CPU retry surfaces the error', async () => {
+  const { recognize, calls } = engine([
+    { text: '  ', log: 'whisper_backend_init_gpu: using Vulkan0 backend' },
+    { text: 'Rescatado.' },
+    { error: new Error('timeout') },
+    { error: new Error('CPU failure') }
+  ])
+  const samples = new Float32Array(8000).fill(0.2)
+  assert.equal(await recognize(samples, { useGpu: true }), 'Rescatado.')
+  await assert.rejects(recognize(samples, { useGpu: true }), /CPU failure/)
+  assert.equal(calls.length, 4)
+})
+
+test('CPU is the default and does not retry failed dictations', async () => {
+  const { recognize, calls } = engine([{ error: new Error('CPU failure') }])
+  await assert.rejects(recognize(new Float32Array(8000).fill(0.2)), /CPU failure/)
+  assert.equal(calls.length, 1)
+  assert.ok(calls[0].args.includes('-ng'))
+  assert.equal(calls[0].options.env.GGML_BACKEND_PATH, undefined)
 })
 
 function synthesize(language) {

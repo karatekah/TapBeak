@@ -34,8 +34,13 @@ try {
     assert.ok(fs.existsSync(path.join(runtime, file)), file)
   }
   assert.ok(await createLibrary(runtime).installed('base'))
+  const gpu = path.join(runtime, 'gpu')
+  assert.deepEqual(fs.readdirSync(gpu), ['ggml-vulkan.dll'])
+  assert.equal(hash('sha256', fs.readFileSync(path.join(gpu, 'ggml-vulkan.dll'))),
+    '9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c')
   assert.deepEqual(fs.readdirSync(app).sort(), ['.local', 'package.json', 'src'])
   for (const file of fs.readdirSync(runtime)) {
+    if (file === 'gpu') continue
     assert.match(file, /^(whisper-cli\.exe|windows-input\.exe|ggml-base\.bin|whisper\.dll|ggml[\w-]*\.dll)$/)
   }
   assert.ok(!fs.existsSync(path.join(root, 'Uninstall.exe')))

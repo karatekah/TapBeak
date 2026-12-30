@@ -19,8 +19,9 @@ function createDictation(input, transcribe, improve, history) {
 
   async function finish(samples) {
     const take = active
-    const text = await transcribe(samples, take?.options)
-    const result = { text }
+    const result = {}
+    const text = await transcribe(samples, take?.options, stats => { result.recognition = stats })
+    result.text = text
     if (!text) return result
     if (take?.options?.improveText && active === take) {
       take.processing = new AbortController()

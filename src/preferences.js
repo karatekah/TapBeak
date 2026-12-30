@@ -18,6 +18,7 @@ function preferences(values, dictionary = parseRules(values?.dictionary).rules |
     autoInsert: values?.autoInsert === true,
     closeToTray: values?.closeToTray === true,
     historyEnabled: values?.historyEnabled === true,
+    useGpu: values?.useGpu === true,
     model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
     language: languages.includes(values?.language) ? values.language : 'es',
     dictionary,

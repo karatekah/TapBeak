@@ -20,6 +20,20 @@ test('automatic insertion is on by default and can stay off across restarts', t 
   assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /Private text/)
 })
 
+test('GPU acceleration is opt-in on upgrades and survives only an explicit boolean choice', t => {
+  const file = profile(t)
+  assert.equal(readPreferences(file).useGpu, false)
+  fs.writeFileSync(file, '{"language":"en","model":"small"}')
+  const settings = openSettings(file, keyboard(), () => {})
+  assert.equal(settings.get().useGpu, false)
+  settings.save({ ...settings.get(), useGpu: true })
+  const next = readPreferences(file)
+  assert.equal(next.useGpu, true)
+  assert.equal(next.model, 'small')
+  assert.equal(next.language, 'en')
+  assert.equal(savePreferences(file, { ...next, useGpu: 'true' }).useGpu, false)
+})
+
 test('unreadable or invalid preferences keep dictation local until repaired', t => {
   const file = profile(t)
   for (const invalid of ['{', 'null', '{"autoInsert":"false"}']) {

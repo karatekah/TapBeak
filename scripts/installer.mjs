@@ -5,6 +5,7 @@ import { hash } from 'node:crypto'
 import { NtExecutable, NtExecutableResource, Data, Resource } from 'resedit'
 import pkg from '../package.json' with { type: 'json' }
 import { library } from '../src/models.js'
+import { installWhisper } from './whisper-runtime.js'
 
 if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Build on Windows x64')
 if (!await library.installed('base')) throw new Error('Run npm run setup to prepare Base')
@@ -69,12 +70,7 @@ try {
   for (const name of ['whisper-cpp-LICENSE.txt', 'whisper-model-LICENSE.txt']) {
     fs.copyFileSync(path.join('scripts', name), path.join(root, name))
   }
-  const whisper = '.local/whisper-bin-x64.zip'
-  if (sha(whisper) !== 'ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b') {
-    throw new Error('Run npm run setup to repair the Whisper archive')
-  }
-  execFileSync('tar.exe', ['-xf', whisper, '-C', engine, '--strip-components', '1',
-    'Release/whisper-cli.exe', 'Release/whisper.dll', 'Release/ggml*.dll'])
+  installWhisper(engine)
   for (const name of ['windows-input.exe', 'ggml-base.bin']) {
     fs.copyFileSync(path.join('.local', name), path.join(engine, name))
   }

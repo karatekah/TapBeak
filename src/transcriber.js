@@ -36,21 +36,58 @@ function encodeWav(samples) {
   return wav
 }
 
-async function transcribe(samples, { model = 'base', language = 'es' } = {}) {
-  if (!(samples instanceof Float32Array)) throw new TypeError('Expected mono audio samples')
-  if (!languages.includes(language)) throw new Error('Unknown language')
-  // Skip accidental taps and near-silence, which can produce invented words.
-  if (samples.length < sampleRate / 4 || !samples.some(s => Math.abs(s) >= 0.003)) return ''
-  if (!(await checkRecognition(model)).ready) throw new Error('Missing engine or model')
-
-  const wav = encodeWav(samples)
-  const args = ['-m', 'ggml-' + model + '.bin', '-l', language, '-ng', '-np', '-otxt', '-of', '-', '-f', '-']
+function runWhisper(execute, wav, model, language, gpu) {
+  const args = ['-m', 'ggml-' + model + '.bin', '-l', language, '-otxt', '-of', '-', '-f', '-']
+  // Keep the plugin outside ggml's auto-discovery directory, including on CPU retries.
+  const env = { ...process.env }
+  for (const key of Object.keys(env)) {
+    if (key.toUpperCase() === 'GGML_BACKEND_PATH') delete env[key]
+  }
+  const options = { cwd: directory, windowsHide: true, env }
+  if (gpu) {
+    env.GGML_BACKEND_PATH = 'gpu/ggml-vulkan.dll'
+    // Allow for first-use shader compilation and scale the deadline with the length of the take.
+    options.timeout = 45000 + Math.ceil((wav.length - 44) / (2 * sampleRate)) * 1500
+  } else args.push('-ng', '-np')
   return new Promise((resolve, reject) => {
-    const child = execFile(executable, args, { cwd: directory, windowsHide: true },
-      (error, text) => error ? reject(error) : resolve(text.trim().replace(/\s+/g, ' ')))
+    const child = execute(executable, args, options, (error, text, log) => {
+      if (error) return reject(error)
+      const usedGpu = gpu && /^whisper_backend_init_gpu: using Vulkan\d+ backend\s*$/m.test(log) &&
+        !/failed to initialize Vulkan/i.test(log)
+      resolve({ text: text.trim().replace(/\s+/g, ' '), backend: usedGpu ? 'gpu' : 'cpu' })
+    })
     child.stdin.on('error', reject)
     child.stdin.end(wav)
   })
 }
 
-module.exports = { checkRecognition, transcribe }
+function createTranscriber(execute = execFile) {
+  let gpuUnavailable = false
+  return async function transcribe(samples, { model = 'base', language = 'es', useGpu = false } = {}, report) {
+    if (!(samples instanceof Float32Array)) throw new TypeError('Expected mono audio samples')
+    if (!languages.includes(language)) throw new Error('Unknown language')
+    // Skip accidental taps and near-silence, which can produce invented words.
+    if (samples.length < sampleRate / 4 || !samples.some(s => Math.abs(s) >= 0.003)) return ''
+    if (!(await checkRecognition(model)).ready) throw new Error('Missing engine or model')
+
+    const wav = encodeWav(samples)
+    const start = performance.now()
+    let result
+    if (useGpu === true && !gpuUnavailable) {
+      try {
+        result = await runWhisper(execute, wav, model, language, true)
+        // Whisper can complete in CPU mode by itself when no suitable device is found.
+        if (result.backend === 'cpu') gpuUnavailable = true
+        else if (!result.text) result = undefined
+      } catch {
+        // Do not run a broken driver again until the next launch.
+        gpuUnavailable = true
+      }
+    }
+    const { text, backend } = result ?? await runWhisper(execute, wav, model, language, false)
+    report?.({ backend, gpuFallback: useGpu === true && backend === 'cpu', elapsedMs: Math.round(performance.now() - start) })
+    return text
+  }
+}
+
+module.exports = { checkRecognition, createTranscriber, transcribe: createTranscriber() }
