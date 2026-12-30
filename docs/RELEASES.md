@@ -1,24 +1,44 @@
-# TapBeak 1.0.6 for Windows
+# TapBeak 1.0.7 for Windows
 
 [Español](es/RELEASES.md)
 
-## Optional automatic updates
+## Transcribe audio and video files offline
+
+Select **Import** and choose a local recording. TapBeak shows progress and adds timestamped text as each segment finishes. Edit the result and choose **Append to draft**, or discard it to keep your original draft. You can cancel at any time during transcription.
+
+TapBeak uses your model, language, dictionary and GPU preference. Imported text stays out of the dictation history, clipboard and other apps. Video uses the first audio track. Format support depends on Windows codecs. Timestamps are approximate.
+
+## Installation
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [Import guide](../README.md#import-audio-or-video)
+
+If you enabled automatic updates in v1.0.6, finish your work and quit TapBeak when the update is ready. For manual installation, quit TapBeak and verify the SHA-256 before running the Windows 11 x64 installer. The SHA-256 file has a separate Ed25519 signature. The executable has no Authenticode certificate.
+
+## Validation
+
+In an isolated copy of the packaged app, we transcribed a WAV and an MP4, checked timestamps across blocks, cancelled an import and used the microphone again. We also tested GPU recognition, CPU fallback and an offline restart after a simulated update.
+
+<!-- release-history -->
+
+## TapBeak 1.0.6 for Windows
+
+[Español](es/RELEASES.md)
+
+### Optional automatic updates
 
 Install this version manually. To receive future updates, open **Settings → Updates** and enable **Automatic updates**. This option is off by default. TapBeak checks GitHub for stable releases when you enable it, at startup and every 24 hours.
 
 TapBeak checks the signature on the SHA-256 file and verifies the downloaded installer. Finish dictating and copy any draft edits before quitting. If you use the tray, choose **Quit** to let the update install. Turn the switch off to cancel a download or discard a pending package.
 
-## Manual installation
+### Manual installation
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [Updates](../README.md#automatic-updates)
 
 Quit TapBeak and verify the SHA-256 before running the Windows 11 x64 installer. The Ed25519 signature is separate from the executable, which has no Authenticode certificate. Whisper Base is bundled and dictation works offline.
 
-## Validation
+### Validation
 
 We rehearsed an update in an isolated installation with a test signing key. TapBeak rejected an invalid signature, removed an interrupted download and waited for recording to finish. After the upgrade, it kept the existing settings and transcribed with the update service offline.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.5 for Windows
 

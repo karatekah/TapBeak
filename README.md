@@ -16,7 +16,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 **[Download the latest stable installer and SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [History](#local-history) · [Settings](#settings) · [Updates](#automatic-updates) · [GPU](#gpu-acceleration) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [Import](#import-audio-or-video) · [History](#local-history) · [Settings](#settings) · [Updates](#automatic-updates) · [GPU](#gpu-acceleration) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 ### Install on Windows 11 x64
 
-This guide covers v1.0.6, which adds optional automatic updates. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3, writing modes v1.0.4 and GPU acceleration v1.0.5.
+In v1.0.7 you can transcribe audio and video files offline. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3, writing modes v1.0.4, GPU acceleration v1.0.5 and automatic updates v1.0.6.
 
 1. Download the Windows installer and the matching `.exe.sha256` file from [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). For a local build, find both files in `dist/`.
 2. In the download folder, compare the installer’s SHA-256 with the published value before opening it. The executable has no Windows Authenticode certificate. Starting with v1.0.6, TapBeak uses a separate signature for automatic updates.
@@ -89,6 +89,20 @@ If you switch fields, the target closes or Windows blocks input, TapBeak keeps t
 
 The controls appear in Spanish on Spanish systems and in English elsewhere. To change the dictation language, click the model and language below the editor.
 
+## Import audio or video
+
+1. Select **Import** next to the writing mode and choose a local file. For video, TapBeak transcribes the first audio track.
+2. Follow the progress and read the text as each segment appears. **Cancel** or **Esc** stops transcription and keeps your existing draft.
+3. When transcription finishes, edit the text and timestamps. **Append to draft** adds the result at the end of the editor. **Discard** or **Esc** closes the review and clears the result. Copy the draft before quitting to keep it.
+
+<p align="center">
+  <img src="docs/assets/import.png" width="460" alt="Reviewing three timestamped segments with Discard and Append to draft buttons" />
+</p>
+
+Transcription runs on your PC using your model, language, dictionary and GPU preference. TapBeak pauses the dictation shortcut during import and review. It skips the assistant and history, leaves your clipboard alone and keeps the text out of other apps.
+
+**Formats and timing.** Try WAV, MP3, M4A, FLAC, MP4, MOV, MKV or WebM. Support depends on the codecs available in Windows. Copy cloud or network files to a local folder first. Each `[hh:mm:ss]` marks the approximate start of a segment in the decoded audio. In edited videos, Windows may skip leading silence, so timestamps can run ahead of the video.
+
 ## Local history
 
 History is **off by default**, including after an upgrade. To start saving, open **History** (the clock icon beside Settings) and turn on **Save new dictations**. The editor shows **Local history on**. Only future dictations are saved.
@@ -121,7 +135,7 @@ Enable **Close to system tray** to keep your draft and shortcut available when y
 
 ### Automatic updates
 
-Install v1.0.6 manually once. Then open **Settings → Updates** and enable **Automatic updates**. The switch takes effect immediately, even if you later select **Cancel** in Settings. Extracted copies and source checkouts offer manual downloads only.
+If you use v1.0.5 or earlier, install the latest stable version manually. On v1.0.6 or later, open **Settings → Updates** and enable **Automatic updates**. The switch takes effect immediately, even if you later select **Cancel** in Settings. Extracted copies and source checkouts offer manual downloads only.
 
 <p align="center">
   <img src="docs/assets/updates.png" width="460" alt="Installed version, automatic update switch and manual download" />
@@ -244,6 +258,8 @@ The Windows helper checks the foreground window and focused field. It uses the n
 
 After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries. The smoke test launches the packaged app with a temporary profile, simulated microphone and a loopback debugging port. It measures startup, checks preferences, cancels three recordings and verifies the repair instructions when the engine is missing. To test transcription, fallback without the Vulkan module, saved modes and history across four launches, set the SPEECH_TEST_WAV environment variable to the path of a disposable speech sample of roughly five seconds before running the test.
 
+`SPEECH_TEST_WAV` also tests audio import. To check timing across blocks, also set `SPEECH_TEST_VIDEO` to the local path of a video about 40 seconds long with speech near the end. The test simulates file selection in the isolated copy and uses the real engine to transcribe the file.
+
 The installer check also uses a disposable signing key and a small test installer that changes only the version in the temporary extraction. It rejects an invalid signature, interrupts a download, tries to quit during recording and checks preferences after an offline restart.
 
 ### Signing a release
@@ -256,7 +272,7 @@ For a stable release, attach all three files with their original names to the ma
 
 On Windows, `npm start` builds the local input helper with the .NET Framework compiler included in Windows 11. Run `npm run test:windows` on an unlocked desktop. Leave the test window focused while it checks selection replacement, Unicode input, focus changes and clipboard preservation.
 
-Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
+Run `npm test` after setup. It covers model verification, interrupted downloads, languages, preferences, shortcuts, microphones, recording, silence, segmented imports, timestamps, cancellation, destination changes and manual recovery. With the corresponding Windows voices installed, it also tests Spanish dictation and automatic detection of English with synthetic speech and the real offline engine.
 
 Run `npm run test:desktop` to check the guide in two languages, GPU preference, microphone, settings, tray behavior, cancellation, dictionary, history and assistant. It also creates and edits two modes, applies them to the same dictation, restores the original, simulates an Ollama failure and switches back to direct dictation. It uses a separate profile, simulated microphones and a test provider.
 

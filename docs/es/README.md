@@ -16,7 +16,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 **[Descargar el instalador estable y su SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Actualizaciones](#actualizaciones-automáticas) · [GPU](#aceleración-por-gpu) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Importar](#importar-audio-o-vídeo) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Actualizaciones](#actualizaciones-automáticas) · [GPU](#aceleración-por-gpu) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-Esta guía corresponde a la v1.0.6, que añade actualizaciones automáticas opcionales. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3, los modos de escritura desde la v1.0.4 y la aceleración por GPU desde la v1.0.5.
+La v1.0.7 permite transcribir archivos de audio y vídeo sin conexión. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3, los modos de escritura desde la v1.0.4, la aceleración por GPU desde la v1.0.5 y las actualizaciones automáticas desde la v1.0.6.
 
 1. Descarga el instalador de Windows y su archivo `.exe.sha256` desde [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). Si compilaste la aplicación, encontrarás ambos archivos en `dist/`.
 2. Desde la carpeta de descargas, compara el SHA-256 del instalador con el publicado antes de abrirlo. El ejecutable no tiene certificado Authenticode. A partir de la v1.0.6, TapBeak usa una firma independiente para las actualizaciones automáticas.
@@ -89,6 +89,20 @@ Si cambias de campo, cierras la ventana de destino o Windows bloquea la escritur
 
 Los controles aparecen en español si el sistema está en español. En otros idiomas aparecen en inglés. Para cambiar el idioma del dictado, pulsa el nombre del modelo y el idioma debajo del editor.
 
+## Importar audio o vídeo
+
+1. Pulsa **Importar** junto al modo de escritura y elige un archivo local. En los vídeos, TapBeak transcribe la primera pista de audio.
+2. Sigue el progreso y lee el texto a medida que aparece. **Cancelar** o **Esc** detiene la transcripción y conserva el borrador anterior.
+3. Al terminar, corrige el texto y las marcas de tiempo. **Añadir al borrador** coloca el resultado al final del editor. **Descartar** o **Esc** cierra la revisión y elimina el resultado. Copia el borrador antes de salir para conservarlo.
+
+<p align="center">
+  <img src="../assets/import-es.png" width="460" alt="Revisión de tres segmentos con sus tiempos y los botones Descartar y Añadir al borrador" />
+</p>
+
+La transcripción se hace en el equipo con el modelo, el idioma, el diccionario y la preferencia de GPU que tengas configurados. Durante la importación y la revisión se pausa el atajo de dictado. TapBeak omite el asistente y el historial, deja intacto el portapapeles y evita escribir en otras aplicaciones.
+
+**Formatos y tiempos.** Prueba con WAV, MP3, M4A, FLAC, MP4, MOV, MKV o WebM. La compatibilidad depende de los códecs de Windows. Si el archivo está en la nube o en una unidad de red, copia primero el archivo a una carpeta local. Cada marca `[hh:mm:ss]` indica el inicio aproximado de un segmento en el audio decodificado. En vídeos editados, Windows puede omitir un silencio inicial y adelantar las marcas respecto al vídeo.
+
 ## Historial local
 
 El historial está **desactivado por defecto**, también al actualizar. Abre **Historial** (el reloj junto a Ajustes) y activa **Guardar dictados nuevos**. El editor mostrará **Historial activo**. Solo se guardarán los dictados que hagas a partir de ese momento.
@@ -121,7 +135,7 @@ Activa **Seguir en segundo plano** para conservar el texto y el atajo al cerrar 
 
 ### Actualizaciones automáticas
 
-Instala la v1.0.6 manualmente la primera vez. Después abre **Ajustes → Actualizaciones** y activa **Actualizaciones automáticas**. El cambio se guarda al instante, aunque luego pulses **Cancelar** en Ajustes. Las copias extraídas y las que se ejecutan desde el código fuente solo ofrecen la descarga manual.
+Si usas la v1.0.5 o una versión anterior, instala manualmente la última versión estable. A partir de la v1.0.6, abre **Ajustes → Actualizaciones** y activa **Actualizaciones automáticas**. El cambio se guarda al instante, aunque luego pulses **Cancelar** en Ajustes. Las copias extraídas y las que se ejecutan desde el código fuente solo ofrecen la descarga manual.
 
 <p align="center">
   <img src="../assets/updates-es.png" width="460" alt="Versión instalada, interruptor de actualizaciones automáticas y descarga manual" />
@@ -244,6 +258,8 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para probar la transcripción, la recuperación sin el módulo Vulkan, los modos guardados y el historial durante cuatro arranques, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
 
+`SPEECH_TEST_WAV` también prueba la importación del audio. Para comprobar los tiempos entre bloques, configura además `SPEECH_TEST_VIDEO` con la ruta local de un vídeo de unos 40 segundos con voz hacia el final. La prueba simula la selección del archivo en la copia aislada y usa el motor real para transcribirlo.
+
 La prueba del instalador también usa una clave temporal y un instalador de prueba que cambia solo la versión de la copia aislada. Rechaza una firma inválida, interrumpe una descarga, intenta salir en plena grabación y comprueba los ajustes tras reiniciar sin red.
 
 ### Firma de una versión
@@ -256,7 +272,7 @@ Para una versión estable, adjunta los tres archivos con sus nombres originales 
 
 En Windows, `npm start` compila el componente de entrada con el compilador de .NET Framework incluido en Windows 11. Ejecuta `npm run test:windows` con el escritorio desbloqueado. Mantén activa la ventana de prueba mientras comprueba el reemplazo de texto, la entrada Unicode, los cambios de foco y el portapapeles.
 
-Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
+Ejecuta `npm test` después de la instalación. Las pruebas cubren la verificación de modelos, descargas interrumpidas, idiomas, preferencias, atajos, micrófonos, grabación, silencio, importación por segmentos, marcas de tiempo, cancelación, cambios de destino y recuperación manual. Si Windows tiene las voces correspondientes, también prueban el dictado en español y la detección automática del inglés con voz sintética y el motor local real.
 
 Ejecuta `npm run test:desktop` para probar la guía en dos idiomas, la preferencia de GPU, el micrófono, los ajustes, la bandeja, la cancelación, el diccionario, el historial y el asistente. También comprueba la creación y edición de dos modos, su aplicación al mismo dictado, la recuperación del original, el fallo de Ollama y la vuelta al dictado directo. Usa un perfil independiente, micrófonos simulados y un proveedor de prueba.
 

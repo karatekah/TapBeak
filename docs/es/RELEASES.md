@@ -1,24 +1,44 @@
-# TapBeak 1.0.6 para Windows
+# TapBeak 1.0.7 para Windows
 
 [English](../RELEASES.md)
 
-## Actualizaciones automáticas opcionales
+## Transcribe archivos de audio y vídeo sin conexión
+
+Pulsa **Importar** y elige una grabación local. TapBeak muestra el progreso y añade texto con marcas de tiempo al terminar cada segmento. Corrige el resultado y pulsa **Añadir al borrador** o descártalo para conservar el borrador original. Puedes cancelar durante la transcripción.
+
+TapBeak usa tu modelo, idioma, diccionario y preferencia de GPU. El texto importado queda fuera del historial de dictados, del portapapeles y de otras aplicaciones. En los vídeos se usa la primera pista de audio. Los formatos compatibles dependen de los códecs de Windows. Las marcas de tiempo son aproximadas.
+
+## Instalación
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Guía de importación](README.md#importar-audio-o-vídeo)
+
+Si activaste las actualizaciones automáticas en la v1.0.6, termina tu trabajo y sal de TapBeak cuando la actualización esté lista. Para instalar manualmente, cierra TapBeak y verifica el SHA-256 antes de ejecutar el instalador para Windows 11 x64. El archivo SHA-256 tiene una firma Ed25519 independiente. El ejecutable no tiene certificado Authenticode.
+
+## Validación
+
+En una copia aislada del paquete transcribimos un WAV y un MP4, comprobamos los tiempos entre bloques, cancelamos una importación y volvimos a usar el micrófono. También probamos la GPU, la recuperación en CPU y el arranque sin conexión tras una actualización simulada.
+
+<!-- release-history -->
+
+## TapBeak 1.0.6 para Windows
+
+[English](../RELEASES.md)
+
+### Actualizaciones automáticas opcionales
 
 Instala esta versión manualmente. Para recibir las siguientes, abre **Ajustes → Actualizaciones** y activa **Actualizaciones automáticas**. Esta opción comienza desactivada. TapBeak busca versiones estables en GitHub al activarla, al iniciar y cada 24 horas.
 
 TapBeak comprueba la firma del archivo SHA-256 y verifica el instalador descargado. Termina tu dictado y copia los cambios del editor antes de salir. Si usas la bandeja, elige **Salir** para que se instale la actualización. Puedes desactivar la opción para cancelar la descarga o retirar el paquete pendiente.
 
-## Instalación manual
+### Instalación manual
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Actualizaciones](README.md#actualizaciones-automáticas)
 
 Cierra TapBeak y verifica el SHA-256 antes de ejecutar el instalador para Windows 11 x64. La firma Ed25519 es independiente del ejecutable, que no tiene certificado Authenticode. Whisper Base está incluido y el dictado funciona sin conexión.
 
-## Validación
+### Validación
 
 Ensayamos una actualización en una instalación aislada con una clave de prueba. TapBeak rechazó una firma inválida, eliminó una descarga interrumpida y esperó a que terminara la grabación. Después de actualizar, conservó los ajustes y transcribió sin acceso al servicio de actualizaciones.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.5 para Windows
 
