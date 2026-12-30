@@ -16,7 +16,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 **[Download the latest stable installer and SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [History](#local-history) · [Settings](#settings) · [GPU](#gpu-acceleration) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [History](#local-history) · [Settings](#settings) · [Updates](#automatic-updates) · [GPU](#gpu-acceleration) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,10 +26,10 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 ### Install on Windows 11 x64
 
-This guide covers v1.0.5, which adds optional GPU acceleration. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3 and writing modes v1.0.4.
+This guide covers v1.0.6, which adds optional automatic updates. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3, writing modes v1.0.4 and GPU acceleration v1.0.5.
 
 1. Download the Windows installer and the matching `.exe.sha256` file from [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). For a local build, find both files in `dist/`.
-2. In the download folder, check the files with PowerShell. The installer is unsigned. Compare the hash with the published value before opening it.
+2. In the download folder, compare the installer’s SHA-256 with the published value before opening it. The executable has no Windows Authenticode certificate. Starting with v1.0.6, TapBeak uses a separate signature for automatic updates.
 3. Run the installer under your Windows account. Leave **Set up TapBeak** selected on the last screen or open TapBeak from Start.
 4. Follow the [first dictation](#first-dictation) guide. Whisper Base is bundled. Dictation works offline without Node.js or Ollama.
 
@@ -38,7 +38,7 @@ Get-FileHash .\TapBeak-*-win-x64.exe -Algorithm SHA256
 Get-Content .\TapBeak-*-win-x64.exe.sha256
 ```
 
-Quit from the tray before upgrading. To uninstall, open **Windows Settings → Apps → Installed apps**. Preferences and extra model downloads may remain on the PC.
+Quit from the tray before a manual upgrade. To uninstall, open **Windows Settings → Apps → Installed apps**. Preferences and extra model downloads may remain on the PC.
 
 **Coming from SpeechToText?** Quit the earlier version before opening TapBeak. If TapBeak has no saved settings yet, it reuses your SpeechToText profile to keep your microphone, shortcut and preferences. If Tiny or Small was installed in a different folder, download it again under **Settings → Recognition** or choose Base.
 
@@ -107,7 +107,7 @@ TapBeak keeps the 100 most recent dictations as encrypted text in `history.bin` 
 
 Use **Tab** to move between controls. In the tab bar, use **←**, **→**, **Home** or **End**. Windows contrast themes use native checkboxes and an underlined active tab.
 
-Open **Settings** between recordings. Turn off **Automatic insertion** to keep shortcut dictation in the editor. **Save** applies your changes immediately. **Cancel** or **Esc** discards them. Preferences stay in your local Windows profile.
+Open **Settings** between recordings. Turn off **Automatic insertion** to keep shortcut dictation in the editor. For these settings, **Save** applies your changes immediately. **Cancel** or **Esc** discards them. Preferences stay in your local Windows profile.
 
 Use **Dictation shortcut** to choose a new combination or disable the shortcut. The reset arrow restores **Ctrl + Shift + Space**. If Windows rejects a new shortcut, your previous settings stay in effect.
 
@@ -118,6 +118,19 @@ Enable **Close to system tray** to keep your draft and shortcut available when y
 <p align="center">
   <img src="docs/assets/settings.png" width="460" alt="Dictation shortcut, microphone, automatic insertion and system tray settings" />
 </p>
+
+### Automatic updates
+
+Install v1.0.6 manually once. Then open **Settings → Updates** and enable **Automatic updates**. The switch takes effect immediately, even if you later select **Cancel** in Settings. Extracted copies and source checkouts offer manual downloads only.
+
+<p align="center">
+  <img src="docs/assets/updates.png" width="460" alt="Installed version, automatic update switch and manual download" />
+</p>
+
+- **Check.** Updates are off by default. When enabled, TapBeak checks GitHub for the latest stable release immediately, at startup and every 24 hours. Choose **Check now** to retry. Update requests never include audio, text, history or preferences.
+- **Download.** For a newer version, TapBeak verifies the Ed25519 signature on the SHA-256 file naming the Windows x64 installer. It checks the installer against that digest after downloading it and again before launch. An invalid signature or incomplete download blocks installation. You can keep dictating offline and retry later.
+- **Install.** Copy any draft edits you need. Once the package is ready, finish dictating and quit TapBeak. If you use the tray, right-click its icon and choose **Quit**. Installation starts after the app fully exits. Reopen TapBeak from Start.
+- **Turn off.** Disable the switch to cancel a download or discard a pending update. **Manual download** opens GitHub Releases in your browser.
 
 ### Recognition
 
@@ -231,7 +244,13 @@ The Windows helper checks the foreground window and focused field. It uses the n
 
 After setup, run `npm run dist` on Windows x64. The first build downloads a checksum-verified NSIS compiler. The installer and SHA-256 file go to `dist/`. Run `npm run test:installer` to check an isolated extraction without creating Start menu or uninstall entries. The smoke test launches the packaged app with a temporary profile, simulated microphone and a loopback debugging port. It measures startup, checks preferences, cancels three recordings and verifies the repair instructions when the engine is missing. To test transcription, fallback without the Vulkan module, saved modes and history across four launches, set the SPEECH_TEST_WAV environment variable to the path of a disposable speech sample of roughly five seconds before running the test.
 
-Run `npm run release:prepare` after testing. It checks the local documentation links and installer checksum, then writes bilingual GitHub release notes to `dist/` without publishing.
+The installer check also uses a disposable signing key and a small test installer that changes only the version in the temporary extraction. It rejects an invalid signature, interrupts a download, tries to quit during recording and checks preferences after an offline restart.
+
+### Signing a release
+
+On the original Windows signing account, run `npm run release:sign` after testing. Then run `npm run release:prepare`. The second command verifies the signature, installer digest and documentation links, then writes bilingual release notes to `dist/`. Neither command publishes anything.
+
+For a stable release, attach all three files with their original names to the matching `vX.Y.Z` tag on GitHub Releases. Include the installer, `.exe.sha256` and binary `.exe.sha256.sig`. The signature covers the exact checksum line, including the filename and final LF. Keep the signing profile backed up. The private key uses Windows DPAPI for the current user and stays outside the repository. The app trusts the public key in `src/update-key.js`. Changing that key requires a manual upgrade for existing installations.
 
 ## Tests
 

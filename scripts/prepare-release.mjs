@@ -4,6 +4,7 @@ import path from 'node:path'
 import { hash } from 'node:crypto'
 import pkg from '../package.json' with { type: 'json' }
 import lock from '../package-lock.json' with { type: 'json' }
+import { verifyPackage } from '../src/update-signature.js'
 
 assert.equal(pkg.version, lock.version)
 assert.equal(pkg.version, lock.packages[''].version)
@@ -16,7 +17,9 @@ const tag = 'v' + pkg.version
 const name = pkg.productName + '-' + pkg.version + '-win-x64.exe'
 const file = path.join('dist', name)
 const digest = hash('sha256', fs.readFileSync(file))
-assert.equal(fs.readFileSync(file + '.sha256', 'utf8').trim(), digest + '  ' + name)
+const signature = file + '.sha256.sig'
+assert.ok(fs.existsSync(signature), 'Sign the checked installer with npm run release:sign first')
+assert.equal(verifyPackage(name, fs.readFileSync(file + '.sha256'), fs.readFileSync(signature)), digest)
 
 const repo = 'https://github.com/karatekah/TapBeak'
 assert.equal(pkg.repository.url, 'git+' + repo + '.git')
@@ -41,11 +44,12 @@ for (const dir of ['docs', 'docs/es']) {
   // The repository may be ahead of GitHub Releases. Only pin links in the release draft.
   const stable = '[GitHub Releases](' + latest + ')'
   assert.ok(notes.includes(stable), 'Missing download link in current release notes')
-  const links = '[' + name + '](' + download + ') · [SHA-256](' + download + '.sha256)'
+  const label = dir === 'docs' ? 'Signature' : 'Firma'
+  const links = '[' + name + '](' + download + ') · [SHA-256](' + download + '.sha256) · [' + label + '](' + download + '.sha256.sig)'
   const base = repo + '/blob/' + tag + '/' + dir + '/'
   body.push(notes.replace(stable, links).replace(/\]\(([^)]+)\)/g, (_, link) => '](' + new URL(link, base).href + ')'))
 }
 body.push('## SHA-256\n\n    ' + digest + '  ' + name)
 const notes = path.join('dist', tag + '.md')
 fs.writeFileSync(notes, body.join('\n\n---\n\n') + '\n')
-console.log('Ready for review:', file, file + '.sha256', notes)
+console.log('Ready for review:', file, file + '.sha256', signature, notes)

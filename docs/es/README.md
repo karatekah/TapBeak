@@ -16,7 +16,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 **[Descargar el instalador estable y su SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [GPU](#aceleración-por-gpu) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Actualizaciones](#actualizaciones-automáticas) · [GPU](#aceleración-por-gpu) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,10 +26,10 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-Esta guía corresponde a la v1.0.5, que añade aceleración opcional por GPU. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3 y los modos de escritura desde la v1.0.4.
+Esta guía corresponde a la v1.0.6, que añade actualizaciones automáticas opcionales. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3, los modos de escritura desde la v1.0.4 y la aceleración por GPU desde la v1.0.5.
 
 1. Descarga el instalador de Windows y su archivo `.exe.sha256` desde [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). Si compilaste la aplicación, encontrarás ambos archivos en `dist/`.
-2. Comprueba la descarga con PowerShell desde la carpeta de descargas. El instalador no está firmado. Compara el valor con el publicado antes de abrirlo.
+2. Desde la carpeta de descargas, compara el SHA-256 del instalador con el publicado antes de abrirlo. El ejecutable no tiene certificado Authenticode. A partir de la v1.0.6, TapBeak usa una firma independiente para las actualizaciones automáticas.
 3. Ejecuta el instalador con tu cuenta de Windows. Al terminar, deja marcada la opción **Configurar TapBeak**. También puedes abrirlo desde Inicio.
 4. Sigue la guía del [primer dictado](#primer-dictado). Whisper Base está incluido. El dictado funciona sin internet, Node.js ni Ollama.
 
@@ -38,7 +38,7 @@ Get-FileHash .\TapBeak-*-win-x64.exe -Algorithm SHA256
 Get-Content .\TapBeak-*-win-x64.exe.sha256
 ```
 
-Para actualizar, sal primero desde la bandeja. Para desinstalar, usa **Configuración de Windows → Aplicaciones → Aplicaciones instaladas**. Tus preferencias y los modelos adicionales pueden permanecer en el equipo.
+Para actualizar manualmente, sal primero desde la bandeja. Para desinstalar, usa **Configuración de Windows → Aplicaciones → Aplicaciones instaladas**. Tus preferencias y los modelos adicionales pueden permanecer en el equipo.
 
 **¿Ya usabas SpeechToText?** Cierra la versión anterior antes de iniciar TapBeak. Si aún no guardaste ajustes en TapBeak, la aplicación reutiliza tu perfil de SpeechToText para conservar el micrófono, el atajo y las preferencias. Si tenías Tiny o Small en otra carpeta, puedes volver a descargarlos en **Ajustes → Reconocimiento** o elegir Base.
 
@@ -107,7 +107,7 @@ TapBeak conserva los últimos 100 dictados como texto cifrado en `history.bin`, 
 
 Usa **Tab** para recorrer los controles. En la barra de pestañas puedes usar **←**, **→**, **Inicio** o **Fin**. Los temas de contraste de Windows muestran casillas nativas y subrayan la pestaña activa.
 
-Abre **Ajustes** entre grabaciones. Desactiva **Escritura automática** para que el dictado con el atajo quede solo en el editor. **Guardar** aplica los cambios de inmediato. **Cancelar** o **Esc** los descarta. Las preferencias quedan en tu perfil local de Windows.
+Abre **Ajustes** entre grabaciones. Desactiva **Escritura automática** para que el dictado con el atajo quede solo en el editor. En este formulario, **Guardar** aplica los cambios de inmediato. **Cancelar** o **Esc** los descarta. Las preferencias quedan en tu perfil local de Windows.
 
 En **Atajo de dictado** elige otra combinación o desactiva el atajo. La flecha de restablecimiento recupera **Ctrl + Mayús + Espacio**. Si Windows rechaza el nuevo atajo, se mantienen tus ajustes anteriores.
 
@@ -118,6 +118,19 @@ Activa **Seguir en segundo plano** para conservar el texto y el atajo al cerrar 
 <p align="center">
   <img src="../assets/settings-es.png" width="460" alt="Ajustes de atajo, micrófono, escritura automática y segundo plano" />
 </p>
+
+### Actualizaciones automáticas
+
+Instala la v1.0.6 manualmente la primera vez. Después abre **Ajustes → Actualizaciones** y activa **Actualizaciones automáticas**. El cambio se guarda al instante, aunque luego pulses **Cancelar** en Ajustes. Las copias extraídas y las que se ejecutan desde el código fuente solo ofrecen la descarga manual.
+
+<p align="center">
+  <img src="../assets/updates-es.png" width="460" alt="Versión instalada, interruptor de actualizaciones automáticas y descarga manual" />
+</p>
+
+- **Búsqueda.** La opción está desactivada por defecto. Al activarla, al iniciar TapBeak y cada 24 horas, la aplicación consulta la última versión estable en GitHub. **Buscar ahora** repite la consulta. Las solicitudes de actualización no incluyen audio, texto, historial ni preferencias.
+- **Descarga.** Si hay una versión superior, TapBeak verifica la firma Ed25519 del archivo SHA-256 que identifica el instalador de Windows x64. Comprueba el instalador al descargarlo y de nuevo antes de ejecutarlo. Una firma inválida o una descarga incompleta impiden la instalación. Puedes seguir dictando sin red y reintentar más tarde.
+- **Instalación.** Copia los cambios del editor que quieras conservar. Cuando el paquete esté listo, termina el dictado y sal de TapBeak. Si usas la bandeja, haz clic derecho en el icono y elige **Salir**. La actualización se aplica al cerrar la aplicación por completo. Vuelve a abrirla desde Inicio.
+- **Desactivar.** Apaga el interruptor para cancelar la descarga o retirar una actualización pendiente. **Descarga manual** abre GitHub Releases en tu navegador.
 
 ### Reconocimiento
 
@@ -231,7 +244,13 @@ El componente de Windows verifica la ventana y el campo activos. Usa el control 
 
 Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilación descarga NSIS y verifica su suma de comprobación. El instalador y el archivo SHA-256 se generan en `dist/`. Ejecuta `npm run test:installer` para comprobar una extracción aislada sin registrar la aplicación en Windows. La prueba abre la aplicación con un perfil temporal, un micrófono simulado y un puerto local de depuración. Mide el arranque, comprueba las preferencias, cancela tres grabaciones y verifica las instrucciones de reparación cuando falta el motor. Para probar la transcripción, la recuperación sin el módulo Vulkan, los modos guardados y el historial durante cuatro arranques, configura la variable de entorno SPEECH_TEST_WAV con la ruta de una muestra de voz de prueba de unos cinco segundos.
 
-Después de las pruebas, ejecuta `npm run release:prepare`. Verifica los enlaces locales y la suma del instalador y prepara las notas bilingües para GitHub en `dist/` sin publicar.
+La prueba del instalador también usa una clave temporal y un instalador de prueba que cambia solo la versión de la copia aislada. Rechaza una firma inválida, interrumpe una descarga, intenta salir en plena grabación y comprueba los ajustes tras reiniciar sin red.
+
+### Firma de una versión
+
+Después de las pruebas, usa la cuenta original de Windows que firma las versiones. Ejecuta `npm run release:sign` y luego `npm run release:prepare`. El segundo comando verifica la firma, la suma del instalador y los enlaces de la documentación. Escribe las notas bilingües en `dist/`. Ambos comandos trabajan en local.
+
+Para una versión estable, adjunta los tres archivos con sus nombres originales a la etiqueta `vX.Y.Z` correspondiente en GitHub Releases. Incluye el instalador, `.exe.sha256` y la firma binaria `.exe.sha256.sig`. La firma cubre la línea exacta de la suma, incluidos el nombre y el salto de línea LF final. Conserva una copia de seguridad del perfil de firma. Windows protege la clave privada mediante DPAPI para el usuario actual, fuera del repositorio. La aplicación confía en la clave pública de `src/update-key.js`. Si esa clave cambia, las instalaciones existentes necesitarán una actualización manual.
 
 ## Pruebas
 

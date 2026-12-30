@@ -1,26 +1,46 @@
-# TapBeak 1.0.5 para Windows
+# TapBeak 1.0.6 para Windows
 
 [English](../RELEASES.md)
 
-## Aceleración opcional por GPU
+## Actualizaciones automáticas opcionales
+
+Instala esta versión manualmente. Para recibir las siguientes, abre **Ajustes → Actualizaciones** y activa **Actualizaciones automáticas**. Esta opción comienza desactivada. TapBeak busca versiones estables en GitHub al activarla, al iniciar y cada 24 horas.
+
+TapBeak comprueba la firma del archivo SHA-256 y verifica el instalador descargado. Termina tu dictado y copia los cambios del editor antes de salir. Si usas la bandeja, elige **Salir** para que se instale la actualización. Puedes desactivar la opción para cancelar la descarga o retirar el paquete pendiente.
+
+## Instalación manual
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Actualizaciones](README.md#actualizaciones-automáticas)
+
+Cierra TapBeak y verifica el SHA-256 antes de ejecutar el instalador para Windows 11 x64. La firma Ed25519 es independiente del ejecutable, que no tiene certificado Authenticode. Whisper Base está incluido y el dictado funciona sin conexión.
+
+## Validación
+
+Ensayamos una actualización en una instalación aislada con una clave de prueba. TapBeak rechazó una firma inválida, eliminó una descarga interrumpida y esperó a que terminara la grabación. Después de actualizar, conservó los ajustes y transcribió sin acceso al servicio de actualizaciones.
+
+<!-- release-history -->
+
+## TapBeak 1.0.5 para Windows
+
+[English](../RELEASES.md)
+
+### Aceleración opcional por GPU
 
 Abre **Ajustes → Reconocimiento** y activa **Aceleración por GPU**. Dicta una frase y vuelve a esa pestaña para ver qué procesador terminó el último dictado y cuánto tardó. La CPU sigue siendo la opción inicial. El instalador incluye el módulo Vulkan para controladores gráficos compatibles.
 
 Si el proceso de GPU falla o se agota el tiempo, TapBeak vuelve a procesar el mismo audio en memoria con la CPU. Puedes seguir dictando sin cambiar el modelo, repetir la frase ni activar el historial.
 
-## Instalación y actualización
+### Instalación y actualización
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Configuración y prueba de la GPU](README.md#aceleración-por-gpu)
 
 Sal de TapBeak desde la bandeja antes de actualizar. Verifica el SHA-256 antes de abrir el instalador sin firma digital para Windows 11 x64. Incluye Whisper Base y funciona sin conexión y sin tarjeta gráfica dedicada.
 
-## Validación
+### Validación
 
 Probamos Whisper Base en un Ryzen 7 4700U con su Radeon integrada. En tres rondas, la mediana para una frase de 5,3 segundos fue de 6,20 s en CPU y 4,26 s en GPU. Para una grabación de 46,9 segundos fue de 66,29 s en CPU y 20,42 s en GPU. El rendimiento depende del equipo y la carga del sistema. En este equipo, la GPU usó más RAM.
 
 La aplicación empaquetada transcribió con Vulkan y terminó el dictado en CPU al retirar el módulo de GPU. También verificamos que, tras simular un fallo del proceso, se reutiliza el mismo audio y la frase se inserta una sola vez.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.4 para Windows
 
