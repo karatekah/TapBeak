@@ -16,6 +16,7 @@ function preferences(values, dictionary = parseRules(values?.dictionary).rules |
   return {
     assistantShortcut: values?.assistantShortcut === true,
     autoInsert: values?.autoInsert === true,
+    autoUpdates: values?.autoUpdates === true,
     closeToTray: values?.closeToTray === true,
     historyEnabled: values?.historyEnabled === true,
     useGpu: values?.useGpu === true,
@@ -92,8 +93,10 @@ function openSettings(file, keyboard, toggle, assist, locale) {
     if (validation.error) return validation
     const modes = parseModes(values.writingModes, values.writingMode)
     if (modes.error) return modes
-    // Only the history dialog can change consent, never a stale settings form.
-    const next = preferences({ ...values, historyEnabled: current.historyEnabled }, validation.rules, modes)
+    // Only the dedicated dialogs can change consent, never a stale settings form.
+    const next = preferences({
+      ...values, historyEnabled: current.historyEnabled, autoUpdates: current.autoUpdates
+    }, validation.rules, modes)
     const changed = next.shortcut !== current.shortcut
     // Keep the working binding until both Windows and the profile accept the change.
     const acquired = Boolean((changed || !registered) && next.shortcut && keyboard.register(next.shortcut, toggle))
@@ -124,7 +127,13 @@ function openSettings(file, keyboard, toggle, assist, locale) {
     return current.historyEnabled
   }
 
-  return { get, save, setHistoryEnabled }
+  function setAutoUpdates(enabled) {
+    if (typeof enabled !== 'boolean' || current.firstRun) throw new Error('Invalid update choice')
+    current = savePreferences(file, { ...current, autoUpdates: enabled })
+    return current.autoUpdates
+  }
+
+  return { get, save, setHistoryEnabled, setAutoUpdates }
 }
 
 module.exports = { selectProfile, readPreferences, savePreferences, openSettings, modifiers, keys }

@@ -57,6 +57,27 @@ function keyboard() {
   }
 }
 
+test('automatic updates require consent and stale settings cannot restore it', t => {
+  const file = profile(t)
+  const load = () => openSettings(file, keyboard(), () => {})
+  assert.equal(load().get().autoUpdates, false)
+  for (const value of [{ language: 'en' }, { autoUpdates: 'true' }]) {
+    fs.writeFileSync(file, JSON.stringify(value))
+    assert.equal(load().get().autoUpdates, false)
+  }
+  const settings = load()
+  assert.throws(() => settings.setAutoUpdates(1))
+  const before = settings.get()
+  settings.setAutoUpdates(true)
+  settings.save({ ...before, useGpu: true })
+  const next = load()
+  assert.equal(next.get().autoUpdates, true)
+  next.setAutoUpdates(false)
+  next.save({ ...next.get(), autoUpdates: true })
+  assert.equal(load().get().autoUpdates, false)
+  assert.equal(load().get().useGpu, true)
+})
+
 test('only an explicit history choice survives settings edits and restarts', t => {
   const file = profile(t)
   assert.equal(readPreferences(file).historyEnabled, false)
