@@ -1,4 +1,5 @@
 import { checkLaunch } from './check-launch.mjs'
+import { checkImport } from './check-import.mjs'
 import { checkUpdate } from './check-update.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -32,7 +33,7 @@ try {
   assert.deepEqual(fs.readFileSync(path.join(app, 'src/tapbeak.ico')), fs.readFileSync('src/tapbeak.ico'))
   for (const file of ['TapBeak.exe', 'LICENSE', 'LICENSES.chromium.html',
     'whisper-cpp-LICENSE.txt', 'whisper-model-LICENSE.txt']) assert.ok(fs.existsSync(path.join(root, file)), file)
-  for (const file of ['whisper-cli.exe', 'windows-input.exe', 'apply-update.exe', 'whisper.dll']) {
+  for (const file of ['whisper-cli.exe', 'windows-input.exe', 'apply-update.exe', 'media-reader.exe', 'whisper.dll']) {
     assert.ok(fs.existsSync(path.join(runtime, file)), file)
   }
   assert.ok(await createLibrary(runtime).installed('base'))
@@ -43,11 +44,12 @@ try {
   assert.deepEqual(fs.readdirSync(app).sort(), ['.local', 'package.json', 'src'])
   for (const file of fs.readdirSync(runtime)) {
     if (file === 'gpu') continue
-    assert.match(file, /^(whisper-cli\.exe|windows-input\.exe|apply-update\.exe|ggml-base\.bin|whisper\.dll|ggml[\w-]*\.dll)$/)
+    assert.match(file, /^(whisper-cli\.exe|windows-input\.exe|apply-update\.exe|media-reader\.exe|ggml-base\.bin|whisper\.dll|ggml[\w-]*\.dll)$/)
   }
   assert.ok(!fs.existsSync(path.join(root, 'Uninstall.exe')))
   console.log('PASS installer identity, licenses, checksum, offline runtime, model integrity and file selection')
   await checkLaunch(root, path.join(folder, 'profile'))
+  await checkImport(root, folder)
   await checkUpdate(root, folder)
 } finally {
   fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
