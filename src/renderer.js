@@ -137,10 +137,16 @@ const recording = createRecording(window.dictation, render)
 record.addEventListener('click', recording.toggle)
 window.dictation.onToggle(() => {
   if (settings.guide.configuring) return
-  if (!assistant.open && !historyDialog.open && !document.querySelector('#modeEditor').open) recording.toggle()
+  if (!document.querySelector('dialog[open]')) recording.toggle()
   else window.dictation.indicate('idle')
 })
 window.dictation.onCancel(recording.cancel)
+window.dictation.onUpdateDeferred(() => {
+  const hint = label('Finish dictation or the assistant, then quit again.',
+    'Termina el dictado o el asistente y vuelve a salir.')
+  if (assistant.open) document.querySelector('#assistantStatus').textContent = hint
+  else statusLine.textContent = hint
+})
 
 function updateShortcut(values, keys) {
   const { shortcut, registered } = values

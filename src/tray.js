@@ -17,7 +17,9 @@ function attachTray(window) {
   }
 
   app.on('second-instance', showWindow)
-  app.on('before-quit', removeTray)
+  app.on('before-quit', event => {
+    if (!event.defaultPrevented) removeTray()
+  })
   window.on('closed', removeTray)
   window.on('close', event => {
     if (!tray || window.webContents.isCrashed()) return

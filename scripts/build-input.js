@@ -19,3 +19,11 @@ if (test || modified(output) < Math.max(modified(source), modified(__filename)))
   ], { stdio: 'inherit', windowsHide: true })
 }
 if (test) execFileSync(output, [], { stdio: 'inherit' })
+
+const verifier = path.resolve('.local', 'apply-update.exe')
+const updateSource = path.resolve('src', 'ApplyUpdate.cs')
+if (!test && modified(verifier) < Math.max(modified(updateSource), modified(__filename))) {
+  execFileSync(path.join(framework, 'csc.exe'), [
+    '/nologo', '/platform:x64', '/target:winexe', '/out:' + verifier, updateSource
+  ], { stdio: 'inherit', windowsHide: true })
+}

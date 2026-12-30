@@ -71,7 +71,7 @@ try {
     fs.copyFileSync(path.join('scripts', name), path.join(root, name))
   }
   installWhisper(engine)
-  for (const name of ['windows-input.exe', 'ggml-base.bin']) {
+  for (const name of ['windows-input.exe', 'apply-update.exe', 'ggml-base.bin']) {
     fs.copyFileSync(path.join('.local', name), path.join(engine, name))
   }
 

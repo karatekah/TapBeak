@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, globalShortcut } = require('electron')
+const { app, BrowserWindow, clipboard, globalShortcut, shell } = require('electron')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -26,6 +26,8 @@ globalShortcut.register = (key, callback) => {
   return true
 }
 let copied
+let manual
+shell.openExternal = async url => { manual = url }
 clipboard.writeText = text => { copied = text }
 require('../src/transcriber').transcribe = async (_, options, report) => {
   if (options.useGpu) report?.({ backend: 'gpu', gpuFallback: false, elapsedMs: 1250 })
@@ -91,6 +93,14 @@ async function check(window) {
   assert.equal(window.getTitle(), 'TapBeak')
   assert.ok(await run(`document.querySelector('header img[alt="TapBeak"]').naturalWidth > 0`))
   assert.ok(await run('record.getAttribute("aria-describedby") === "status"'))
+  await run('openSettings.click(); openUpdates.click()')
+  await until('updatesDialog.open && !manualUpdate.disabled')
+  assert.ok(await run('autoUpdates.disabled && !autoUpdates.checked && !!updateStatus.textContent'))
+  await run('manualUpdate.click(); closeUpdates.click()')
+  assert.equal(manual, 'https://github.com/karatekah/TapBeak/releases/latest')
+  assert.ok(await run('!updatesDialog.open && !settings.hidden'))
+  await run('cancelSettings.click()')
+  console.log('PASS source checkouts keep automatic installation off and offer the fixed manual release page')
   await run('openRecognition.click()')
   assert.ok(await run('!useGpu.checked && lastRecognition.hidden'))
   await run('useGpu.click(); cancelSettings.click(); openRecognition.click()')

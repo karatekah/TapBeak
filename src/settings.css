@@ -366,3 +366,49 @@ select:disabled { color: var(--muted); background: var(--surface); }
   #textSettings .option small { font-size: 12px; }
   #textSettings #refreshModels { padding: 5px 9px; }
 }
+
+#openUpdates {
+  margin-right: auto;
+  color: var(--accent);
+  font-size: 13px;
+  padding-inline: 7px;
+  gap: 5px;
+}
+#openUpdates:hover, #manualUpdate:hover { background: var(--quiet); }
+#openUpdates.ready { background: var(--tint); }
+#updatesDialog { font-size: 14px; }
+#updateVersion {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 auto 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+#updatesDialog .option { padding-block: 14px; }
+#updatesDialog .option:has(:disabled), #autoUpdates:disabled { cursor: default; }
+#autoUpdates:disabled { opacity: .65; }
+.updateState {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+#updateStatus { margin: 0; overflow-wrap: anywhere; }
+#updateStatus.error { color: var(--red); }
+#updateProgress { width: 100%; height: 8px; accent-color: var(--accent); }
+#updatesDialog .actions { flex-wrap: wrap; }
+#updatesDialog .actions button { font-size: 13px; padding: 9px 12px; gap: 5px; }
+#manualUpdate { color: var(--accent); margin-right: auto; }
+#checkUpdates { color: white; background: var(--accent); }
+#checkUpdates:disabled { background: var(--quiet); color: var(--muted); }
+#checkUpdates:hover:enabled { filter: brightness(.92); }
+@media (max-width: 425px) {
+  #settings > .actions { gap: 4px; }
+  #settings > .actions button { padding-inline: 8px; }
+  #updatesDialog { padding: 14px; }
+  #updatesDialog .actions button { padding-inline: 8px; }
+}
+@media (max-width: 380px) {
+  #openUpdates svg { display: none; }
+  #openUpdates { padding-inline: 0; }
+}

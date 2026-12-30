@@ -1,4 +1,4 @@
-#settings:has(#welcome:not([hidden])) :is(.settingsHeading, #general .option),
+#settings:has(#welcome:not([hidden])) :is(.settingsHeading, #general .option, #openUpdates),
 #editor:has(#practice:not([hidden])) :is(footer, #transcript, .modeBar) { display: none; }
 #welcome, #practice { padding: 3px 0 12px; }
 .stepHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

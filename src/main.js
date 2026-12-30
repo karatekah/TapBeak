@@ -8,6 +8,7 @@ const { openHistory, historyLimit } = require('./history')
 const { createOllama } = require('./ollama')
 const { selectProfile, openSettings, modifiers, keys } = require('./preferences')
 const { attachTray } = require('./tray')
+const { attachUpdates } = require('./desktop-updates')
 
 if (!app.commandLine.hasSwitch('user-data-dir')) {
   const current = app.getPath('userData')
@@ -74,7 +75,9 @@ async function start() {
   })
 
   let hideTimer
+  let recording = false
   page.ipc.on('indicator:update', (_, phase, message) => {
+    recording = phase !== 'idle' && phase !== 'error'
     if (phase === 'idle' || phase === 'error') dictation.reset()
     clearTimeout(hideTimer)
     if (phase === 'idle' || phase === 'starting' || (phase === 'error' && window.isFocused())) {
@@ -92,6 +95,7 @@ async function start() {
   })
   indicator.webContents.ipc.on('indicator:cancel', () => page.send('dictation:cancel'))
   page.on('render-process-gone', () => {
+    recording = false
     dictation.reset()
     indicator.hide()
   })
@@ -153,6 +157,7 @@ async function start() {
   page.ipc.handle('assistant:transcribe', async (_, samples) => ({
     text: await transcribe(samples, settings.get())
   }))
+  const updates = attachUpdates(window, settings, () => recording || Boolean(request))
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages, historyLimit,
@@ -188,11 +193,12 @@ async function start() {
     }
   })
   page.ipc.on('models:cancel', (_, id) => library.cancel(id))
-  app.once('before-quit', event => {
-    const cleanup = library.cancel()
-    if (!cleanup) return
+  app.on('before-quit', event => {
+    if (event.defaultPrevented) return
+    const cleanup = [library.cancel(), updates.cancel()].filter(Boolean)
+    if (!cleanup.length) return
     event.preventDefault()
-    cleanup.then(() => app.quit())
+    Promise.allSettled(cleanup).then(() => app.quit())
   })
   page.ipc.handle('models:remove', (_, id) => library.remove(id, settings.get().model))
   page.ipc.handle('dictation:prepare', async () => {

@@ -3,6 +3,7 @@
 !include "FileFunc.nsh"
 !include "x64.nsh"
 !include "LogicLib.nsh"
+!include "update.nsh"
 
 Name "TapBeak"
 OutFile "${OUTPUT}"
@@ -65,6 +66,7 @@ FunctionEnd
 !macroend
 
 Section
+  !insertmacro WaitForTapBeak
   !insertmacro CheckClosed
   SetOutPath "$INSTDIR"
   File /r "${ROOT}\payload\*"

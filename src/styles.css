@@ -153,14 +153,14 @@ dialog {
 dialog::backdrop { background: #161e2a59; }
 .dialogHeading { display: flex; justify-content: space-between; align-items: center; }
 .dialogHeading h2 { margin: 0; font-size: 18px; }
-#closeOriginal, #closeHistory {
+#closeOriginal, #closeHistory, #closeUpdates {
   color: var(--muted);
   background: transparent;
   width: 30px;
   height: 30px;
   border-radius: 8px;
 }
-#closeOriginal:hover, #closeHistory:hover { background: var(--quiet); }
+#closeOriginal:hover, #closeHistory:hover, #closeUpdates:hover { background: var(--quiet); }
 #originalText {
   display: block;
   height: min(30vh, 172px);
