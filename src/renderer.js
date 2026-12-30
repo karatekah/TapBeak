@@ -3,6 +3,7 @@ import { createAssistant } from './assistant.mjs'
 import { createSettings } from './settings.mjs'
 import { createOriginal } from './original.mjs'
 import { createHistoryDialog } from './history-dialog.mjs'
+import { createUpdateDialog } from './update-dialog.mjs'
 
 const spanish = navigator.language.startsWith('es')
 const label = (english, spanishText) => spanish ? spanishText : english
@@ -47,6 +48,7 @@ let returnToRecord = false
 let copyTimer
 let latest = ''
 const settings = createSettings(label, updateShortcut)
+const updates = createUpdateDialog(label)
 const recovery = createOriginal(label, transcript, copyText)
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
@@ -141,11 +143,19 @@ window.dictation.onToggle(() => {
   else window.dictation.indicate('idle')
 })
 window.dictation.onCancel(recording.cancel)
-window.dictation.onUpdateDeferred(() => {
+function deferUpdate() {
   const hint = label('Finish dictation or the assistant, then quit again.',
     'Termina el dictado o el asistente y vuelve a salir.')
   if (assistant.open) document.querySelector('#assistantStatus').textContent = hint
   else statusLine.textContent = hint
+}
+window.dictation.onUpdateDeferred(deferUpdate)
+// A renderer-initiated close can bypass BrowserWindow's native close event.
+window.addEventListener('beforeunload', event => {
+  if (!updates.ready || !(record.disabled || record.classList.contains('recording') || assistant.busy)) return
+  event.preventDefault()
+  event.returnValue = false
+  deferUpdate()
 })
 
 function updateShortcut(values, keys) {

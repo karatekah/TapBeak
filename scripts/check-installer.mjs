@@ -1,4 +1,5 @@
 import { checkLaunch } from './check-launch.mjs'
+import { checkUpdate } from './check-update.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -12,11 +13,12 @@ const file = path.resolve('dist', name)
 const checksum = hash('sha256', fs.readFileSync(file))
 assert.equal(fs.readFileSync(file + '.sha256', 'utf8').trim(), checksum + '  ' + name)
 const folder = fs.mkdtempSync(path.resolve('.local', 'installer-test-'))
-const root = path.join(folder, pkg.productName)
+const root = path.join(folder, 'Programs', pkg.productName)
 const app = path.join(root, 'resources/app')
 const runtime = path.join(app, '.local')
 try {
-  const installer = path.join(folder, name)
+  fs.mkdirSync(path.dirname(root))
+  const installer = path.join(path.dirname(root), name)
   fs.copyFileSync(file, installer)
   const start = performance.now()
   execFileSync(installer, ['/S', '/EXTRACT'], { windowsHide: true, timeout: 180000 })
@@ -46,6 +48,7 @@ try {
   assert.ok(!fs.existsSync(path.join(root, 'Uninstall.exe')))
   console.log('PASS installer identity, licenses, checksum, offline runtime, model integrity and file selection')
   await checkLaunch(root, path.join(folder, 'profile'))
+  await checkUpdate(root, folder)
 } finally {
   fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
 }

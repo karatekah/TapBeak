@@ -33,9 +33,11 @@ export function createUpdateDialog(label) {
       'Instala TapBeak en Windows para activar las actualizaciones automáticas.')
   }
 
+  let ready = false
   function render({ phase, installed, version, enabled, next, percent }) {
+    ready = phase === 'ready'
     document.querySelector('#updateVersion').textContent = 'v' + version
-    open.classList.toggle('ready', phase === 'ready')
+    open.classList.toggle('ready', ready)
     toggle.checked = enabled
     toggle.disabled = !installed
     manual.disabled = false
@@ -76,4 +78,5 @@ export function createUpdateDialog(label) {
   check.addEventListener('click', () => api.checkUpdates().then(render))
   api.onUpdates(render)
   api.getUpdates().then(render)
+  return { get ready() { return ready } }
 }

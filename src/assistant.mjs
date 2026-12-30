@@ -137,6 +137,7 @@ export function createAssistant(label, transcript, messages) {
   dialog.addEventListener('cancel', event => { event.preventDefault(); close() })
   return {
     get open() { return dialog.open },
+    get busy() { return busy || Boolean(pending) },
     configure(values) {
       hint = values.assistantRegistered ? label('Ctrl + Shift + Enter', 'Ctrl + Mayús + Intro')
         : values.assistantShortcut ? label('Shortcut unavailable. Use Speak.', 'Atajo ocupado. Usa Hablar.')

@@ -43,7 +43,7 @@ function attachUpdates(window, settings, busy) {
   timer.unref()
 
   function defer(event) {
-    if (!busy() || updater.status().phase !== 'ready') return
+    if (window.isDestroyed() || !busy() || updater.status().phase !== 'ready') return
     event.preventDefault()
     if (window.isMinimized()) window.restore()
     window.show()

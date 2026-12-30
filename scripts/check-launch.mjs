@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
 // Use a disposable profile and only Chromium's simulated microphone.
-async function launch(root, profile, sample, configure, check) {
+export async function launch(root, profile, sample, configure, check) {
   const args = ['--user-data-dir=' + profile, '--remote-debugging-port=0',
     '--disable-background-networking', '--use-fake-device-for-media-stream']
   if (configure) args.push('--configure')
@@ -42,7 +42,9 @@ async function launch(root, profile, sample, configure, check) {
     async function run(expression) {
       const request = ++id
       const reply = new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Renderer timeout')), 5000)
+        const timer = setTimeout(() => {
+          reject(new Error('Renderer timeout: ' + expression.slice(0, 100) + ' ' + log.slice(-300)))
+        }, 5000)
         socket.onmessage = event => {
           const data = JSON.parse(event.data)
           if (data.id !== request) return
@@ -67,7 +69,7 @@ async function launch(root, profile, sample, configure, check) {
   }
 }
 
-async function dictate(run, wait) {
+export async function dictate(run, wait) {
   await run('record.click()')
   await wait(() => run('record.classList.contains("recording")'), 'sample')
   await delay(6000)

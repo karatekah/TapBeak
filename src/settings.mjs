@@ -3,7 +3,6 @@ import { createTextSettings } from './text-settings.mjs'
 import { createGuide } from './guide.mjs'
 import { createDictionary } from './dictionary.mjs'
 import { starterModes } from './writing-modes.mjs'
-import { createUpdateDialog } from './update-dialog.mjs'
 
 export function createSettings(label, onShortcut) {
   const editor = document.querySelector('#editor')
@@ -27,7 +26,6 @@ export function createSettings(label, onShortcut) {
   const textSettings = createTextSettings(label)
   const guide = createGuide(label, () => showSettings(open, true))
   const dictionary = createDictionary(label, error)
-  createUpdateDialog(label)
   const tabs = [...panel.querySelectorAll('[role="tab"]')]
   const names = { Control: 'Ctrl', Shift: label('Shift', 'Mayús'), Space: label('Space', 'Espacio') }
   const keyNames = shortcut => shortcut.split('+').map(part => names[part] || part)
