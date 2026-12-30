@@ -10,6 +10,7 @@
     "prestart": "node scripts/build-input.js",
     "start": "electron .",
     "test": "node --test",
+    "benchmark:gpu": "powershell.exe -NoProfile -NonInteractive -File scripts/benchmark-gpu.ps1",
     "release:prepare": "node scripts/prepare-release.mjs",
     "test:installer": "node scripts/check-installer.mjs",
     "test:desktop": "node scripts/build-input.js && electron scripts/check-desktop.js && electron scripts/check-guide.js && electron scripts/check-guide.js --spanish",
