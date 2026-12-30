@@ -3,7 +3,10 @@ export function createRecognition(label) {
   const template = document.querySelector('#modelRow')
   const status = document.querySelector('#modelStatus')
   const language = document.querySelector('#language')
+  const gpu = document.querySelector('#useGpu')
+  const last = document.querySelector('#lastRecognition')
   const locale = document.documentElement.lang
+  const seconds = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   const names = new Intl.DisplayNames([locale], { type: 'language' })
   const capitalize = name => name[0].toLocaleUpperCase(locale) + name.slice(1)
   // Chromium's reduced locale data can return the raw codes for Bashkir and Tibetan.
@@ -33,6 +36,14 @@ export function createRecognition(label) {
   let models = []
   document.querySelector('#modelsTitle').textContent = label('Whisper model', 'Modelo de Whisper')
   document.querySelector('#languageLabel').textContent = label('Dictation language', 'Idioma del dictado')
+  document.querySelector('#gpuTitle').textContent = label('GPU acceleration', 'Aceleración por GPU')
+  const gpuHelp = document.querySelector('#gpuHelp')
+  gpu.title = gpuHelp.textContent = label(
+    'Try Vulkan and switch to CPU if needed.', 'Usa Vulkan y recurre a la CPU si falla.')
+  gpu.addEventListener('change', () => {
+    last.hidden = true
+    gpuHelp.hidden = false
+  })
 
   function setLanguages(codes) {
     const first = ['auto', 'es', 'en']
@@ -138,12 +149,20 @@ export function createRecognition(label) {
   return {
     refresh,
     setLanguages,
+    showResult({ backend, gpuFallback, elapsedMs }) {
+      const processor = gpuFallback ? label('CPU fallback', 'CPU de respaldo') : backend.toUpperCase()
+      last.textContent = [label('Last dictation', 'Último dictado'), processor, seconds.format(elapsedMs / 1000) + ' s'].join(' · ')
+    },
     summary: values => capitalize(values.model) + ' · ' + languageName(values.language),
     reset(values) {
       active = selected = values.model
       language.value = values.language
+      gpu.checked = values.useGpu
+      last.hidden = !last.textContent
+      gpuHelp.hidden = !last.hidden
       render()
     },
+    get useGpu() { return gpu.checked },
     get language() { return language.value },
     get model() { return selected }
   }

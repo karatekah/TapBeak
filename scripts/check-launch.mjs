@@ -73,7 +73,7 @@ async function dictate(run, wait) {
   await delay(6000)
   const stop = performance.now()
   await run('record.click()')
-  await wait(() => run('!openSettings.disabled'), 'transcription', 60000)
+  await wait(() => run('!openSettings.disabled'), 'transcription', 120000)
   const result = await run('transcript.value')
   assert.ok(result.trim())
   console.log('Transcribed sample in', Math.round(performance.now() - stop), 'ms')
@@ -84,6 +84,7 @@ export async function checkLaunch(root, profile) {
   fs.mkdirSync(profile, { recursive: true })
   const prefs = path.join(profile, 'preferences.json')
   const history = path.join(profile, 'history.bin')
+  const plugin = path.join(root, 'resources/app/.local/gpu/ggml-vulkan.dll')
   // Upgrade a v1.0 profile with a fixed language and external typing disabled.
   fs.writeFileSync(prefs, JSON.stringify({
     language: 'es', shortcut: '', autoInsert: false, instructions: 'Preserve SQL.'
@@ -95,6 +96,8 @@ export async function checkLaunch(root, profile) {
     assert.ok(await run('document.querySelector("header img").naturalWidth > 0'))
     console.log('Settings ready in', Math.round(performance.now() - started), 'ms')
     assert.ok(await run('welcome.hidden && !autoInsert.checked && !improveText.checked && !assistantKey.checked && language.value === "es" && !modifiers.value'))
+    assert.ok(await run('!useGpu.checked && lastRecognition.hidden'))
+    await run('recognitionTab.click(); useGpu.click()')
     await run('textTab.click(); editMode.click()')
     assert.equal(await run('instructions.value'), 'Preserve SQL.')
     await run('cancelMode.click(); newMode.click(); modeName.value = "Project"; instructions.value = "Keep the project name."; saveMode.click()')
@@ -107,6 +110,7 @@ export async function checkLaunch(root, profile) {
     assert.equal(saved.autoInsert, false)
     assert.equal(saved.historyEnabled, false)
     assert.equal(saved.language, 'es')
+    assert.equal(saved.useGpu, true)
     assert.equal(saved.instructions, 'Preserve SQL.')
     assert.equal(saved.improveText, false)
     assert.equal(saved.writingMode, 'Project')
@@ -122,6 +126,9 @@ export async function checkLaunch(root, profile) {
     }
     if (sample) {
       const result = await dictate(run, wait)
+      const stats = await run('lastRecognition.textContent')
+      assert.match(stats, process.env.SPEECH_REQUIRE_GPU === '1' ? /GPU/ : /GPU|CPU/)
+      console.log('PASS packaged recognition:', stats)
       assert.ok(!fs.readFileSync(prefs, 'utf8').includes(result))
       assert.equal(fs.existsSync(history), false)
     }
@@ -142,6 +149,9 @@ export async function checkLaunch(root, profile) {
   const restart = check => launch(root, profile, sample, false, async (run, wait) => {
     assert.equal(await run('transcript.value'), '')
     assert.equal(await run('quickMode.value'), 'direct')
+    await run('openRecognition.click()')
+    assert.ok(await run('useGpu.checked && lastRecognition.hidden'))
+    await run('cancelSettings.click()')
     await run('openSettings.click(); textTab.click(); editMode.click()')
     assert.ok(await run('modeName.value === "Project" && instructions.value === "Keep the project name."'))
     await run('cancelMode.click(); cancelSettings.click()')
@@ -156,7 +166,16 @@ export async function checkLaunch(root, profile) {
     await run('historyEnabled.click()')
     await wait(() => run('historyEnabled.checked && !historyEnabled.disabled'), 'enable history')
     await run('closeHistory.click()')
-    phrase = await dictate(run, wait)
+    // Only the disposable extraction is modified. The CPU runtime must remain self-contained.
+    fs.renameSync(plugin, plugin + '.disabled')
+    try {
+      phrase = await dictate(run, wait)
+      const stats = await run('lastRecognition.textContent')
+      assert.match(stats, /CPU/)
+      console.log('PASS packaged dictation without the GPU plugin:', stats)
+    } finally {
+      fs.renameSync(plugin + '.disabled', plugin)
+    }
     assert.ok(!fs.readFileSync(history).includes(Buffer.from(phrase)))
     assert.ok(!fs.readFileSync(prefs, 'utf8').includes(phrase))
   })

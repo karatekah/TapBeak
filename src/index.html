@@ -234,6 +234,14 @@
             <label for="language" id="languageLabel"></label>
             <select id="language"></select>
           </div>
+            <label class="option" for="useGpu">
+              <span>
+                <strong id="gpuTitle"></strong>
+                <small id="gpuHelp"></small>
+                <small id="lastRecognition" hidden></small>
+              </span>
+              <input type="checkbox" role="switch" id="useGpu" aria-labelledby="gpuTitle" aria-describedby="gpuHelp lastRecognition">
+            </label>
           <h2 id="modelsTitle"></h2>
           <div id="models" role="group" aria-labelledby="modelsTitle"></div>
         </div>

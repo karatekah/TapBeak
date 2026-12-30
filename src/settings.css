@@ -56,17 +56,23 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   font-weight: 600;
 }
 #language { width: 54%; font-weight: 400; }
+#recognition .languageField, #recognition .option { padding-block: 6px; }
+#recognition .option small { margin-top: 0; }
+#recognition .option small[hidden] { display: none; }
+#lastRecognition { font-variant-numeric: tabular-nums; }
+#recognition:not([hidden]) ~ .actions { padding-top: 10px; }
+#recognition #models { border-top: 0; }
 #modelsTitle {
   font-size: inherit;
   font-weight: 600;
-  padding: 9px 0 7px;
+  padding: 6px 0 0;
   margin: 0;
 }
 .model {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 0;
+  padding: 6px 0;
   gap: 8px;
 }
 .model + .model { border-top: 1px solid var(--line); }
@@ -264,10 +270,10 @@ select:disabled { color: var(--muted); background: var(--surface); }
   #settings h1 { font-size: 18px; }
   .settingsHeading { margin-bottom: 5px; }
   [role="tab"] { padding-block: 2px; }
-  .model { padding-block: 6px; }
-  .languageField { padding-block: 6px; }
+  .model { padding-block: 4px; }
+  #recognition .languageField, #recognition .option { padding-block: 4px; }
   #language { height: 30px; }
-  #modelsTitle { padding-block: 6px; }
+  #modelsTitle { padding-block: 4px 0; }
   .field { padding: 4px 0 6px; }
   .field label { margin-bottom: 2px; }
   .field select, #resetShortcut { height: 30px; }
@@ -275,6 +281,14 @@ select:disabled { color: var(--muted); background: var(--surface); }
   #textStatus { margin-top: 3px; }
   .option { padding: 7px 0; }
   .actions { padding-top: 10px; }
+}
+@media (max-height: 410px) {
+  #settings:has(#recognition:not([hidden])) { padding-bottom: 6px; }
+  #recognition .option, #recognition .languageField { padding-block: 3px; }
+  #recognition .option small { font-size: 12px; }
+  #recognition .model { padding-block: 3px; }
+  #recognition:not([hidden]) ~ .actions { padding-top: 6px; }
+  #recognition:not([hidden]) ~ .actions button { padding-block: 7px; }
 }
 
 #textSettings .option { padding-block: 7px; }

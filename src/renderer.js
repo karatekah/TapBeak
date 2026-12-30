@@ -84,7 +84,7 @@ async function copyText(text, buttonLabel, reset = updateCopy) {
 copy.addEventListener('click', () => copyText(transcript.value, copyLabel))
 copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 
-function render(phase, { text, error, cancelled, delivery, original, fallback, stream, dictionaryApplied, historyError } = {}) {
+function render(phase, { text, error, cancelled, delivery, original, fallback, stream, dictionaryApplied, historyError, recognition } = {}) {
   settings.setBusy(phase !== 'idle')
   historyDialog.update(phase, text, historyError)
   document.querySelector('#assistant').disabled = phase !== 'idle'
@@ -105,6 +105,12 @@ function render(phase, { text, error, cancelled, delivery, original, fallback, s
   if (dictionaryApplied) result = delivery || (fallback ? 'dictionaryFallback' : 'dictionary')
   statusLine.classList.toggle('error', warning)
   statusLine.textContent = cancelled ? messages.cancelled : messages[error || result]
+  if (recognition) {
+    settings.showRecognition(recognition)
+    if (recognition.gpuFallback && result === 'idle') {
+      statusLine.textContent = label('Dictation ready using CPU', 'Dictado listo con CPU de respaldo')
+    }
+  }
   if (manual && /[\r\n\u2028\u2029]/u.test(text)) {
     statusLine.textContent = label('Multiline text ready to copy', 'Texto de varias líneas listo para copiar')
   }

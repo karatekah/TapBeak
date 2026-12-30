@@ -212,6 +212,7 @@ export function createSettings(label, onShortcut) {
         assistantShortcut: assistantKey.checked,
         model: recognition.model,
         language: recognition.language,
+        useGpu: recognition.useGpu,
         dictionary: rules.rules,
         textModel: textSettings.model,
         improveText: textSettings.enabled,
@@ -280,6 +281,7 @@ export function createSettings(label, onShortcut) {
   })
   return {
     guide,
+    showRecognition: recognition.showResult,
     setBusy(value) {
       busy = value
       mode.disabled = quick.disabled = open.disabled = busy || switching || !preferences

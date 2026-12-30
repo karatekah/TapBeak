@@ -27,7 +27,10 @@ globalShortcut.register = (key, callback) => {
 }
 let copied
 clipboard.writeText = text => { copied = text }
-require('../src/transcriber').transcribe = async () => raw
+require('../src/transcriber').transcribe = async (_, options, report) => {
+  if (options.useGpu) report?.({ backend: 'gpu', gpuFallback: false, elapsedMs: 1250 })
+  return raw
+}
 global.fetch = async (url, init) => {
   if (offline) throw new Error('Ollama offline')
   if (url.endsWith('/show')) return Response.json({ details: { format: 'gguf' }, capabilities: ['completion'] })
@@ -88,6 +91,20 @@ async function check(window) {
   assert.equal(window.getTitle(), 'TapBeak')
   assert.ok(await run(`document.querySelector('header img[alt="TapBeak"]').naturalWidth > 0`))
   assert.ok(await run('record.getAttribute("aria-describedby") === "status"'))
+  await run('openRecognition.click()')
+  assert.ok(await run('!useGpu.checked && lastRecognition.hidden'))
+  await run('useGpu.click(); cancelSettings.click(); openRecognition.click()')
+  assert.ok(await run('!useGpu.checked'))
+  await run('useGpu.click(); saveSettings.click()')
+  await until('settings.hidden')
+  await dictate()
+  await run('openRecognition.click()')
+  assert.ok(await run('useGpu.checked && !lastRecognition.hidden'))
+  assert.match(await run('lastRecognition.textContent'), /GPU.*1[.,]25/)
+  await run('useGpu.click(); saveSettings.click()')
+  await until('settings.hidden')
+  assert.equal(await run('window.dictation.getSettings().then(p => p.useGpu)'), false)
+  console.log('PASS GPU preference cancellation, save, last engine, duration and return to CPU')
   await run('transcript.value = "Draft"; openSettings.click()')
   await run('generalTab.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft"}))')
   assert.ok(await run('!!document.querySelector("#dictionaryTab[aria-selected=true]")'))
