@@ -1,24 +1,46 @@
-# TapBeak 1.0.7 para Windows
+# TapBeak 1.1.0 para Windows
 
 [English](../RELEASES.md)
 
-## Transcribe archivos de audio y vídeo sin conexión
+## Reuniones e identificación de hablantes
+
+Pulsa **Reunión** para importar un archivo de audio o vídeo o iniciar una grabación con el micrófono. Pide permiso a los participantes antes de grabar. Usa la detección automática o fija un límite de uno a seis hablantes.
+
+Revisa los turnos con sus marcas de tiempo, asigna nombres y corrige las intervenciones. **Añadir al borrador** conserva lo que ya habías escrito. **Descartar** elimina la reunión. Copia el borrador antes de salir.
+
+El instalador incluye Whisper y ambos modelos de voz. El procesamiento se realiza en el equipo sin necesidad de una cuenta en la nube. Las referencias de voz solo duran una reunión. TapBeak deja la reunión fuera del historial de dictados y evita escribir en otras aplicaciones. Revisa las etiquetas y los tiempos cuando las voces se parezcan o se solapen.
+
+## Instalación
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Guía de reuniones](README.md#reuniones)
+
+Si activaste las actualizaciones automáticas en la v1.0.6 o posterior, termina tu trabajo y sal cuando la actualización esté lista. Para instalar manualmente, cierra TapBeak y verifica el SHA-256 antes de ejecutar el instalador para Windows 11 x64. La suma de comprobación lleva una firma Ed25519 independiente. El ejecutable carece de certificado Authenticode.
+
+## Validación
+
+Usamos dos voces sintéticas y diez intervenciones conocidas, con frases consecutivas de una misma persona y un cambio en el orden de los hablantes entre bloques. Comparamos las etiquetas con la referencia, editamos nombres y turnos, probamos la cancelación y volvimos a usar el micrófono.
+
+<!-- release-history -->
+
+## TapBeak 1.0.7 para Windows
+
+[English](../RELEASES.md)
+
+### Transcribe archivos de audio y vídeo sin conexión
 
 Pulsa **Importar** y elige una grabación local. TapBeak muestra el progreso y añade texto con marcas de tiempo al terminar cada segmento. Corrige el resultado y pulsa **Añadir al borrador** o descártalo para conservar el borrador original. Puedes cancelar durante la transcripción.
 
 TapBeak usa tu modelo, idioma, diccionario y preferencia de GPU. El texto importado queda fuera del historial de dictados, del portapapeles y de otras aplicaciones. En los vídeos se usa la primera pista de audio. Los formatos compatibles dependen de los códecs de Windows. Las marcas de tiempo son aproximadas.
 
-## Instalación
+### Instalación
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Guía de importación](README.md#importar-audio-o-vídeo)
 
 Si activaste las actualizaciones automáticas en la v1.0.6, termina tu trabajo y sal de TapBeak cuando la actualización esté lista. Para instalar manualmente, cierra TapBeak y verifica el SHA-256 antes de ejecutar el instalador para Windows 11 x64. El archivo SHA-256 tiene una firma Ed25519 independiente. El ejecutable no tiene certificado Authenticode.
 
-## Validación
+### Validación
 
 En una copia aislada del paquete transcribimos un WAV y un MP4, comprobamos los tiempos entre bloques, cancelamos una importación y volvimos a usar el micrófono. También probamos la GPU, la recuperación en CPU y el arranque sin conexión tras una actualización simulada.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.6 para Windows
 

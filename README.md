@@ -16,7 +16,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 **[Download the latest stable installer and SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Release notes](docs/RELEASES.md) · [MIT](LICENSE)
 
-[Quick start](#quick-start) · [First dictation](#first-dictation) · [Import](#import-audio-or-video) · [History](#local-history) · [Settings](#settings) · [Updates](#automatic-updates) · [GPU](#gpu-acceleration) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
+[Quick start](#quick-start) · [First dictation](#first-dictation) · [Import](#import-audio-or-video) · [Meetings](#meetings) · [History](#local-history) · [Settings](#settings) · [Updates](#automatic-updates) · [GPU](#gpu-acceleration) · [Dictionary](#personal-dictionary) · [Writing modes](#text) · [Tests](#tests) · [Report a bug](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Put the cursor in a text field, press **Ctrl + Shift + Space** and speak. Press 
 
 ### Install on Windows 11 x64
 
-In v1.0.7 you can transcribe audio and video files offline. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3, writing modes v1.0.4, GPU acceleration v1.0.5 and automatic updates v1.0.6.
+Version 1.1.0 separates speakers in live and recorded meetings. Audio and video import is available from v1.0.7. The first-run guide requires v1.0.1, the dictionary v1.0.2, history v1.0.3, writing modes v1.0.4, GPU acceleration v1.0.5 and automatic updates v1.0.6.
 
 1. Download the Windows installer and the matching `.exe.sha256` file from [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). For a local build, find both files in `dist/`.
 2. In the download folder, compare the installer’s SHA-256 with the published value before opening it. The executable has no Windows Authenticode certificate. Starting with v1.0.6, TapBeak uses a separate signature for automatic updates.
@@ -54,7 +54,7 @@ npm run setup
 npm start
 ```
 
-The first setup needs internet access. It downloads Electron, the CPU build of [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), the [ggml Vulkan module](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) and the [multilingual Base model](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) (about 141 MiB). After setup, run **`npm start`** offline from the project folder.
+The first setup needs internet access. It downloads Electron, the CPU build of [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), the [ggml Vulkan module](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) and the [multilingual Base model](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) (about 141 MiB). Setup also downloads and verifies pyannote segmentation 3.0 and WeSpeaker VoxCeleb ResNet34 for meetings (about 31 MiB installed). After setup, run **`npm start`** offline from the project folder.
 
 ## First dictation
 
@@ -102,6 +102,28 @@ The controls appear in Spanish on Spanish systems and in English elsewhere. To c
 Transcription runs on your PC using your model, language, dictionary and GPU preference. TapBeak pauses the dictation shortcut during import and review. It skips the assistant and history, leaves your clipboard alone and keeps the text out of other apps.
 
 **Formats and timing.** Try WAV, MP3, M4A, FLAC, MP4, MOV, MKV or WebM. Support depends on the codecs available in Windows. Copy cloud or network files to a local folder first. Each `[hh:mm:ss]` marks the approximate start of a segment in the decoded audio. In edited videos, Windows may skip leading silence, so timestamps can run ahead of the video.
+
+## Meetings
+
+Choose **Meeting** for a transcript with speaker labels. **Import** still gives you plain timestamped text.
+
+1. Leave **Max. speakers** on **Automatic** or set an upper limit from 1 to 6. Choose **1** for a solo recording.
+2. Select **Import file** for local audio or video. For a live meeting, ask everyone for permission, select **Record** and wait for the recording timer before speaking. TapBeak uses the selected microphone. For a remote call, import a recording that includes both sides.
+3. Select **Stop** to finish recording and let TapBeak process any remaining audio. **Cancel** or **Esc** discards the session.
+
+<p align="center">
+  <img src="docs/assets/meeting.png" width="460" alt="New meeting with a speaker limit, file import and microphone recording" />
+</p>
+
+**Review the speakers.** Enter a name at the top to rename that speaker throughout the meeting. If just one line belongs to someone else, use the selector beside its time. Choose **+ New speaker** to separate a voice that was grouped with another. Edit the words directly or clear a line to omit it.
+
+<p align="center">
+  <img src="docs/assets/review.png" width="460" alt="Meeting review showing editable turns assigned to Ana and Luis" />
+</p>
+
+**Append to draft** adds the reviewed lines after your existing text. **Discard** leaves your draft unchanged. Copy your draft before quitting. Audio, speaker references and names are processed in memory for this meeting. TapBeak skips the assistant, history and automatic typing.
+
+Labels such as **Speaker 1** refer only to this session. Names come from you. Check the approximate times and speaker changes, especially with overlapping speech, similar voices or background noise. If transcription falls too far behind, TapBeak stops capture and finishes processing the audio it received.
 
 ## Local history
 
@@ -168,7 +190,7 @@ To reclaim disk space, select **Remove** and confirm. To remove the active model
 
 #### GPU acceleration
 
-TapBeak starts on **CPU** on both new and upgraded profiles. To try your graphics card, open **Settings → Recognition**, turn on **GPU acceleration** and select **Save**. This setting affects Whisper dictation and spoken assistant instructions. Ollama chooses its own processor.
+TapBeak starts on **CPU** on both new and upgraded profiles. To try your graphics card, open **Settings → Recognition**, turn on **GPU acceleration** and select **Save**. This setting applies to Whisper for dictation, imports, meetings and spoken assistant instructions. Speaker separation runs on the CPU. Ollama chooses its own processor.
 
 1. Record a phrase, then open **Recognition** again by clicking the model below the editor. The line beneath the switch shows the processor and elapsed time for your last dictation in this session. It includes Whisper startup and any retry. It excludes recording, text rewriting and insertion.
 2. Compare **CPU** and **GPU** on your PC. Your graphics driver needs to support Vulkan. The first GPU run may take longer while the driver prepares shaders. A GPU can use more memory or take longer, especially on short phrases.
@@ -260,6 +282,14 @@ After setup, run `npm run dist` on Windows x64. The first build downloads a chec
 
 `SPEECH_TEST_WAV` also tests audio import. To check timing across blocks, also set `SPEECH_TEST_VIDEO` to the local path of a video about 40 seconds long with speech near the end. The test simulates file selection in the isolated copy and uses the real engine to transcribe the file.
 
+With Microsoft David and Zira desktop voices installed, `npm test` checks ten reference utterances. To test meetings in the packaged app, run these PowerShell commands after building. The script creates a WAV and a JSON file with the expected times and speakers.
+
+```powershell
+powershell.exe -NoProfile -File scripts/meeting-sample.ps1 -OutputPath .local/test-meeting.wav
+$env:SPEECH_TEST_MEETING = (Resolve-Path .local/test-meeting.wav).ProviderPath
+npm run test:installer
+```
+
 The installer check also uses a disposable signing key and a small test installer that changes only the version in the temporary extraction. It rejects an invalid signature, interrupts a download, tries to quit during recording and checks preferences after an offline restart.
 
 ### Signing a release
@@ -280,4 +310,4 @@ For a manual check, dictate twice into Notepad. Only the second phrase should be
 
 ## License
 
-TapBeak is [MIT licensed](LICENSE). The installer includes a copy in `TapBeak-LICENSE.txt`. Electron, Chromium, whisper.cpp and the Whisper model retain their own license notices.
+TapBeak is [MIT licensed](LICENSE). The installer includes a copy in `TapBeak-LICENSE.txt`. Electron, Chromium, whisper.cpp and the Whisper model retain their own license notices.See `speakers-LICENSE.txt` and `onnxruntime-NOTICES.txt` in the installation folder for meeting components including sherpa-onnx, ONNX Runtime and both speaker models.

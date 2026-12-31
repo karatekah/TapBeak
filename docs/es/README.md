@@ -16,7 +16,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 **[Descargar el instalador estable y su SHA-256](https://github.com/karatekah/TapBeak/releases/latest)** · [Notas de la versión](RELEASES.md) · [MIT](../../LICENSE)
 
-[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Importar](#importar-audio-o-vídeo) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Actualizaciones](#actualizaciones-automáticas) · [GPU](#aceleración-por-gpu) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
+[Inicio rápido](#inicio-rápido) · [Primer dictado](#primer-dictado) · [Importar](#importar-audio-o-vídeo) · [Reuniones](#reuniones) · [Historial](#historial-local) · [Ajustes](#ajustes) · [Actualizaciones](#actualizaciones-automáticas) · [GPU](#aceleración-por-gpu) · [Diccionario](#diccionario-personal) · [Modos de escritura](#texto) · [Pruebas](#pruebas) · [Informar de un error](https://github.com/karatekah/TapBeak/issues)
 
 </div>
 
@@ -26,7 +26,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-La v1.0.7 permite transcribir archivos de audio y vídeo sin conexión. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3, los modos de escritura desde la v1.0.4, la aceleración por GPU desde la v1.0.5 y las actualizaciones automáticas desde la v1.0.6.
+La v1.1.0 separa las voces de una reunión grabada o en directo. La importación de audio y vídeo está disponible desde la v1.0.7. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3, los modos de escritura desde la v1.0.4, la aceleración por GPU desde la v1.0.5 y las actualizaciones automáticas desde la v1.0.6.
 
 1. Descarga el instalador de Windows y su archivo `.exe.sha256` desde [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). Si compilaste la aplicación, encontrarás ambos archivos en `dist/`.
 2. Desde la carpeta de descargas, compara el SHA-256 del instalador con el publicado antes de abrirlo. El ejecutable no tiene certificado Authenticode. A partir de la v1.0.6, TapBeak usa una firma independiente para las actualizaciones automáticas.
@@ -54,7 +54,7 @@ npm run setup
 npm start
 ```
 
-La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), el [módulo Vulkan de ggml](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) de unos 141 MiB. Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
+La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), el [módulo Vulkan de ggml](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) de unos 141 MiB. Para las reuniones también descarga y verifica los modelos pyannote segmentation 3.0 y WeSpeaker VoxCeleb ResNet34 (unos 31 MiB en total una vez instalados). Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
 
 ## Primer dictado
 
@@ -102,6 +102,28 @@ Los controles aparecen en español si el sistema está en español. En otros idi
 La transcripción se hace en el equipo con el modelo, el idioma, el diccionario y la preferencia de GPU que tengas configurados. Durante la importación y la revisión se pausa el atajo de dictado. TapBeak omite el asistente y el historial, deja intacto el portapapeles y evita escribir en otras aplicaciones.
 
 **Formatos y tiempos.** Prueba con WAV, MP3, M4A, FLAC, MP4, MOV, MKV o WebM. La compatibilidad depende de los códecs de Windows. Si el archivo está en la nube o en una unidad de red, copia primero el archivo a una carpeta local. Cada marca `[hh:mm:ss]` indica el inicio aproximado de un segmento en el audio decodificado. En vídeos editados, Windows puede omitir un silencio inicial y adelantar las marcas respecto al vídeo.
+
+## Reuniones
+
+Elige **Reunión** para saber quién interviene en cada momento. **Importar** sigue disponible para obtener texto con marcas de tiempo sin separar voces.
+
+1. Deja **Máx. de hablantes** en **Automático** o fija un límite de 1 a 6. Elige **1** si solo habla una persona.
+2. Pulsa **Importar archivo** para abrir un audio o vídeo local. Si vas a grabar en directo, pide permiso a los participantes, pulsa **Grabar** y espera a que aparezca el contador antes de hablar. TapBeak usa el micrófono seleccionado. Para una llamada remota, importa una grabación que incluya a ambas partes.
+3. Pulsa **Detener** para terminar la grabación y procesar el audio pendiente. **Cancelar** o **Esc** descarta la sesión.
+
+<p align="center">
+  <img src="../assets/meeting-es.png" width="460" alt="Nueva reunión con límite de hablantes y opciones para importar un archivo o grabar" />
+</p>
+
+**Revisa quién habla.** Escribe un nombre arriba para aplicarlo a todas las intervenciones de esa persona. Si solo una frase pertenece a otra, cámbiala con el selector junto a la hora. Elige **+ Nuevo hablante** si TapBeak agrupó dos voces distintas. Corrige el texto directamente o vacía una intervención para omitirla.
+
+<p align="center">
+  <img src="../assets/review-es.png" width="460" alt="Revisión con intervenciones editables asignadas a Ana y Luis" />
+</p>
+
+**Añadir al borrador** coloca las líneas revisadas después del texto anterior. **Descartar** deja intacto el borrador. Cópialo antes de salir. TapBeak procesa el audio, las referencias de voz y los nombres en memoria durante esta reunión. Omite el asistente, el historial y la escritura automática.
+
+Las etiquetas como **Hablante 1** solo sirven para esta sesión. Tú asignas los nombres. Revisa los tiempos aproximados y los cambios de hablante, sobre todo si hay voces simultáneas, parecidas o ruido de fondo. Si se acumula demasiado audio pendiente, TapBeak detiene la grabación y termina de procesar lo que recibió.
 
 ## Historial local
 
@@ -168,7 +190,7 @@ Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo act
 
 #### Aceleración por GPU
 
-TapBeak empieza en **CPU**, también al actualizar. Para probar tu tarjeta gráfica, abre **Ajustes → Reconocimiento**, activa **Aceleración por GPU** y pulsa **Guardar**. El ajuste se aplica al dictado de Whisper y a las instrucciones de voz del asistente. Ollama elige su propio procesador.
+TapBeak empieza en **CPU**, también al actualizar. Para probar tu tarjeta gráfica, abre **Ajustes → Reconocimiento**, activa **Aceleración por GPU** y pulsa **Guardar**. Se aplica a Whisper en dictados, archivos, reuniones e instrucciones de voz del asistente. La separación de hablantes usa la CPU. Ollama elige su propio procesador.
 
 1. Graba una frase y pulsa el nombre del modelo debajo del editor para volver a **Reconocimiento**. Bajo el interruptor verás el procesador y el tiempo del último dictado de la sesión. La medición incluye el arranque de Whisper y cualquier reintento. Excluye la grabación, la redacción con IA y la inserción.
 2. Compara **CPU** y **GPU** en tu equipo. El controlador gráfico debe admitir Vulkan. La primera ejecución puede tardar más mientras el controlador prepara la GPU. Según el equipo y la duración de la frase, la GPU puede usar más memoria o tardar más que la CPU.
@@ -260,6 +282,14 @@ Tras la preparación, ejecuta `npm run dist` en Windows x64. La primera compilac
 
 `SPEECH_TEST_WAV` también prueba la importación del audio. Para comprobar los tiempos entre bloques, configura además `SPEECH_TEST_VIDEO` con la ruta local de un vídeo de unos 40 segundos con voz hacia el final. La prueba simula la selección del archivo en la copia aislada y usa el motor real para transcribirlo.
 
+Con las voces de escritorio Microsoft David y Zira instaladas, `npm test` compara el resultado con diez intervenciones de referencia. Para probar también el instalador con una reunión, ejecuta estos comandos en PowerShell después de compilar. El script genera un WAV y un JSON con los tiempos y hablantes esperados.
+
+```powershell
+powershell.exe -NoProfile -File scripts/meeting-sample.ps1 -OutputPath .local/test-meeting.wav
+$env:SPEECH_TEST_MEETING = (Resolve-Path .local/test-meeting.wav).ProviderPath
+npm run test:installer
+```
+
 La prueba del instalador también usa una clave temporal y un instalador de prueba que cambia solo la versión de la copia aislada. Rechaza una firma inválida, interrumpe una descarga, intenta salir en plena grabación y comprueba los ajustes tras reiniciar sin red.
 
 ### Firma de una versión
@@ -280,4 +310,4 @@ Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda ve
 
 ## Licencia
 
-El código de TapBeak se distribuye bajo la [licencia MIT](../../LICENSE). El instalador incluye una copia en `TapBeak-LICENSE.txt`. Electron, Chromium, whisper.cpp y el modelo de Whisper conservan sus propios avisos de licencia.
+El código de TapBeak se distribuye bajo la [licencia MIT](../../LICENSE). El instalador incluye una copia en `TapBeak-LICENSE.txt`. Electron, Chromium, whisper.cpp y el modelo de Whisper conservan sus propios avisos de licencia. Consulta `speakers-LICENSE.txt` y `onnxruntime-NOTICES.txt` en la carpeta de instalación para los componentes de las reuniones, incluidos sherpa-onnx, ONNX Runtime y los dos modelos de voz.
