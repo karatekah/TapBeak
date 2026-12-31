@@ -6,6 +6,7 @@ import { NtExecutable, NtExecutableResource, Data, Resource } from 'resedit'
 import pkg from '../package.json' with { type: 'json' }
 import { library } from '../src/models.js'
 import { installWhisper } from './whisper-runtime.js'
+import { installSpeakers } from './speaker-runtime.js'
 
 if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Build on Windows x64')
 if (!await library.installed('base')) throw new Error('Run npm run setup to prepare Base')
@@ -67,10 +68,11 @@ try {
     if (/\.(m?js|html|css|svg|ico|png)$/.test(name)) fs.copyFileSync(path.join('src', name), path.join(app, 'src', name))
   }
   fs.copyFileSync('LICENSE', path.join(root, productName + '-LICENSE.txt'))
-  for (const name of ['whisper-cpp-LICENSE.txt', 'whisper-model-LICENSE.txt']) {
+  for (const name of ['whisper-cpp-LICENSE.txt', 'whisper-model-LICENSE.txt', 'speakers-LICENSE.txt']) {
     fs.copyFileSync(path.join('scripts', name), path.join(root, name))
   }
   installWhisper(engine)
+  installSpeakers(app)
   for (const name of ['windows-input.exe', 'apply-update.exe', 'media-reader.exe', 'ggml-base.bin']) {
     fs.copyFileSync(path.join('.local', name), path.join(engine, name))
   }

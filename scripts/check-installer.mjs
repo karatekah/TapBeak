@@ -8,6 +8,7 @@ import { hash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import pkg from '../package.json' with { type: 'json' }
 import { createLibrary } from '../src/models.js'
+import { speakerFiles, digests as speakerDigests } from './speaker-runtime.js'
 
 const name = pkg.productName + '-' + pkg.version + '-win-x64.exe'
 const file = path.resolve('dist', name)
@@ -30,6 +31,7 @@ try {
   assert.equal(metadata.name, 'tapbeak')
   assert.equal(metadata.license, 'MIT')
   assert.deepEqual(fs.readFileSync(path.join(root, 'TapBeak-LICENSE.txt')), fs.readFileSync('LICENSE'))
+  assert.deepEqual(fs.readFileSync(path.join(root, 'speakers-LICENSE.txt')), fs.readFileSync('scripts/speakers-LICENSE.txt'))
   assert.deepEqual(fs.readFileSync(path.join(app, 'src/tapbeak.ico')), fs.readFileSync('src/tapbeak.ico'))
   for (const file of ['TapBeak.exe', 'LICENSE', 'LICENSES.chromium.html',
     'whisper-cpp-LICENSE.txt', 'whisper-model-LICENSE.txt']) assert.ok(fs.existsSync(path.join(root, file)), file)
@@ -41,9 +43,22 @@ try {
   assert.deepEqual(fs.readdirSync(gpu), ['ggml-vulkan.dll'])
   assert.equal(hash('sha256', fs.readFileSync(path.join(gpu, 'ggml-vulkan.dll'))),
     '9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c')
-  assert.deepEqual(fs.readdirSync(app).sort(), ['.local', 'package.json', 'src'])
+  const speakers = path.join(runtime, 'speakers')
+  assert.deepEqual(fs.readdirSync(speakers).sort(), ['embedding.onnx', 'segmentation.onnx'])
+  for (const [name, digest] of Object.entries(speakerDigests)) {
+    const file = path.join(name.endsWith('.onnx') ? speakers : root, name)
+    assert.equal(hash('sha256', fs.readFileSync(file)), digest, name)
+  }
+  const modules = path.join(app, 'node_modules')
+  assert.deepEqual(fs.readdirSync(modules).sort(), ['sherpa-onnx-node', 'sherpa-onnx-win-x64'])
+  for (const [name, files] of Object.entries(speakerFiles())) {
+    const dir = path.join(modules, name)
+    assert.deepEqual(fs.readdirSync(dir).sort(), files.sort())
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'))).version, pkg.devDependencies['sherpa-onnx-node'])
+  }
+  assert.deepEqual(fs.readdirSync(app).sort(), ['.local', 'node_modules', 'package.json', 'src'])
   for (const file of fs.readdirSync(runtime)) {
-    if (file === 'gpu') continue
+    if (file === 'gpu' || file === 'speakers') continue
     assert.match(file, /^(whisper-cli\.exe|windows-input\.exe|apply-update\.exe|media-reader\.exe|ggml-base\.bin|whisper\.dll|ggml[\w-]*\.dll)$/)
   }
   assert.ok(!fs.existsSync(path.join(root, 'Uninstall.exe')))
