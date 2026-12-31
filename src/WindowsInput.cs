@@ -77,12 +77,28 @@ sealed class Target
             GetAncestor(info.Focus, GA_ROOT) == window ? info.Focus : IntPtr.Zero;
     }
 
-    static bool IsTextField(AutomationElement element)
+    static bool IsTextField(AutomationElement element, IntPtr focus)
     {
         if (element == null || !element.Current.HasKeyboardFocus || !element.Current.IsEnabled ||
             element.Current.IsPassword) return false;
         var type = element.Current.ControlType;
-        return type == ControlType.Edit || type == ControlType.Document || HasEditableText(element);
+        if (type == ControlType.Edit || type == ControlType.Document || HasEditableText(element)) return true;
+
+        // Some composition hosts expose only a focused pane above the actual input
+        // window. Require that exact parent/child pair and never type blindly into it.
+        const uint GA_PARENT = 1;
+        var pane = new IntPtr(element.Current.NativeWindowHandle);
+        if (type != ControlType.Pane || pane == IntPtr.Zero || GetAncestor(focus, GA_PARENT) != pane ||
+            GetAncestor(pane, GA_ROOT) == pane || ExposesText(element)) return false;
+        var child = AutomationElement.FromHandle(focus);
+        return child != null && child.Current.ControlType == ControlType.Pane && child.Current.IsEnabled &&
+            child.Current.HasKeyboardFocus && !child.Current.IsPassword && !ExposesText(child);
+    }
+
+    static bool ExposesText(AutomationElement element)
+    {
+        return true.Equals(element.GetCurrentPropertyValue(AutomationElement.IsTextPatternAvailableProperty)) ||
+            true.Equals(element.GetCurrentPropertyValue(AutomationElement.IsValuePatternAvailableProperty));
     }
 
     static bool HasEditableText(AutomationElement element)
@@ -112,7 +128,7 @@ sealed class Target
             if (GetForegroundWindow() != window) return null;
             field = AutomationElement.FocusedElement;
         }
-        if (!IsTextField(field) || field.Current.ProcessId == ownProcess ||
+        if (!IsTextField(field, focus) || field.Current.ProcessId == ownProcess ||
             KeyboardFocus(window) != focus || GetForegroundWindow() != window) return null;
         return new Target(window, pid, focus, field);
     }
@@ -120,7 +136,7 @@ sealed class Target
     bool StillFocused()
     {
         var current = AutomationElement.FocusedElement;
-        if (!IsTextField(current) || !Automation.Compare(field, current)) return false;
+        if (!IsTextField(current, focus) || !Automation.Compare(field, current)) return false;
         // Do not interrupt a mouse selection or a held keyboard shortcut.
         foreach (int key in new[] { 1, 2, 16, 17, 18, 91, 92 })
             if (GetAsyncKeyState(key) < 0) return false;
@@ -143,6 +159,9 @@ sealed class Target
     // Browser and WPF fields often share a window handle with the rest of the page.
     bool TypeText(AutomationElement current, string text)
     {
+        if (current.Current.ControlType == ControlType.Pane && !ExposesText(current))
+            return StillFocused() && new ClipboardPaste().TryPaste(text, StillFocused, PasteShortcut) == true;
+
         var readOnly = current.GetCurrentPropertyValue(ValuePattern.IsReadOnlyProperty, true);
         bool writable = readOnly == AutomationElement.NotSupported ? HasEditableText(current) : false.Equals(readOnly);
         if (!writable || !StillFocused()) return false;

@@ -270,9 +270,11 @@ Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js
 
 TapBeak nunca guarda audio. Solo el [historial local](#historial-local) permite conservar dictados entre sesiones. **Copia los cambios del borrador que necesites antes de salir.**
 
-TapBeak comprueba que el cursor siga en el mismo campo editable de la misma ventana. En los cuadros de texto estándar de Windows escribe directamente. En otros editores coloca la frase nueva en el portapapeles, pulsa **Ctrl + V** una vez y restaura el contenido anterior salvo que hayas copiado algo más. Nunca pulsa Intro.
+TapBeak comprueba qué ventana y qué control tienen el foco del teclado. En los cuadros de texto estándar de Windows escribe directamente. En otros editores coloca la frase nueva en el portapapeles, pulsa **Ctrl + V** una vez y restaura el contenido anterior salvo que hayas copiado algo más. Nunca pulsa Intro.
 
-TapBeak pide a Windows que excluya la frase temporal del historial del portapapeles y de la sincronización en la nube. Otros gestores del portapapeles podrían verla. Si no puede conservar el portapapeles, intenta escribir mediante el teclado Unicode. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
+Algunos editores integrados solo muestran a Windows el panel que recibe el teclado. TapBeak puede pegar en ese panel, pero no distingue los chats ni los campos internos. Mantén el cursor en el mismo chat hasta que veas la frase. Evita dictar en campos sensibles. TapBeak bloquea los campos que Windows identifica como contraseña o de solo lectura.
+
+TapBeak pide a Windows que excluya la frase temporal del historial del portapapeles y de la sincronización en la nube. Otros gestores del portapapeles podrían verla. Si no puede conservar el portapapeles, solo intenta escribir mediante el teclado Unicode cuando reconoce un campo editable.
 
 - **¿Falta el modelo o está dañado?** Vuelve a descargarlo en **Ajustes → Reconocimiento**. Si falta el motor, reinstala la aplicación o, si trabajas desde el código fuente, ejecuta `npm run setup` de nuevo.
 - **¿No funciona el micrófono?** Revisa la entrada seleccionada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.

@@ -14,6 +14,15 @@ class WindowsInputTests
     [DllImport("user32.dll")]
     static extern IntPtr SetParent(IntPtr child, IntPtr parent);
 
+    sealed class FocusablePane : Panel
+    {
+        public FocusablePane()
+        {
+            SetStyle(ControlStyles.Selectable, true);
+            AccessibleRole = AccessibleRole.Pane;
+        }
+    }
+
     static void Check(bool condition, string description)
     {
         if (!condition) throw new Exception(description);
@@ -47,7 +56,14 @@ class WindowsInputTests
             int browserPid = int.Parse(args[0]);
             bool inserted = Task.Run(() => {
                 var target = Target.Capture(0);
-                return target != null && target.ProcessId == browserPid && target.Insert("¡Hola!");
+                if (target == null || target.ProcessId != browserPid)
+                {
+                    Console.Error.WriteLine("The Chromium fixture did not have a captured input field.");
+                    return false;
+                }
+                if (target.Insert("¡Hola!")) return true;
+                Console.Error.WriteLine("The captured input field did not accept the paste.");
+                return false;
             }).Result;
             Environment.ExitCode = inserted ? 0 : 1;
             return;
@@ -107,6 +123,13 @@ class WindowsInputTests
                     field.UseSystemPasswordChar = true;
                     field.Focus();
                     Check(await Task.Run(() => Target.Capture(0)) == null, "rejects password fields");
+
+                    using (var pane = new FocusablePane { Top = 45 })
+                    {
+                        form.Controls.Add(pane);
+                        Check(pane.Focus() && await Task.Run(() => Target.Capture(0)) == null,
+                              "a focused pane alone does not qualify for a paste");
+                    }
 
                     // Like a hosted WebView, the editor and its top-level window have different PIDs.
                     using (var child = Process.Start(new ProcessStartInfo(Application.ExecutablePath,

@@ -31,6 +31,8 @@ app.whenReady().then(async () => {
   for (const id of ['field', 'chat']) {
     await run(`window.pastes = 0; document.getElementById('${id}').focus()`)
     const previous = await formats()
+    assert.ok(await run(`document.hasFocus() && document.activeElement.id === '${id}'`),
+      'test field must have focus before dictation')
     await insert()
     const read = () => run(`document.getElementById('${id}').value ?? document.getElementById('${id}').innerText`)
     for (let i = 0; i < 30 && (await read()).trim() !== '¡Hola!'; i++) await delay(30)

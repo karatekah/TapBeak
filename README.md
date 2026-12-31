@@ -270,9 +270,11 @@ Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 1
 
 TapBeak never saves audio. Only [local history](#local-history) can retain dictations between sessions. **Copy any draft edits you need before quitting.**
 
-TapBeak checks that the same window and editable field still have keyboard focus. It writes directly into standard Windows text boxes. For other editors it briefly puts the new phrase on the clipboard, presses **Ctrl + V** once and restores the previous contents unless you copied something else. It never presses Enter.
+TapBeak checks which window and control have keyboard focus. It writes directly into standard Windows text boxes. For other editors it briefly puts the new phrase on the clipboard, presses **Ctrl + V** once and restores the previous contents unless you copied something else. It never presses Enter.
 
-TapBeak asks Windows to exclude the temporary phrase from clipboard history and cloud sync. Other clipboard tools may still see it. If TapBeak cannot safely save the clipboard, it tries Unicode keyboard input. Password fields, read-only controls and apps that do not expose an editable field are excluded.
+Some embedded editors expose only the pane that receives keyboard input. TapBeak can paste into that pane but cannot distinguish individual chats or fields inside it. Keep the same chat focused until the phrase appears. Avoid dictating into sensitive fields. TapBeak blocks fields that Windows identifies as password or read-only controls.
+
+TapBeak asks Windows to exclude the temporary phrase from clipboard history and cloud sync. Other clipboard tools may still see it. If TapBeak cannot safely save the clipboard, it tries Unicode keyboard input only for recognized editable fields.
 
 - **Missing or damaged model?** Download it again in **Settings → Recognition**. If the engine is missing, reinstall the app or, for a source checkout, run `npm run setup` again.
 - **Microphone unavailable?** Check the selected input and enable microphone access for desktop apps in Windows privacy settings.
