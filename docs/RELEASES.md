@@ -12,7 +12,7 @@ Whisper and both speaker models are included. Processing runs locally, without a
 
 ## Dictation in other apps
 
-TapBeak now recognizes more Chromium chat editors and waits briefly when Windows needs time to identify the field. With **Automatic insertion** on, press **Ctrl + Shift + Space** to start and again to stop. Keep the same field focused. Your phrase also appears in the TapBeak draft.
+With **Automatic insertion** on, press **Ctrl + Shift + Space** to start and again to stop. Keep the same field focused. TapBeak now pastes into chat editors even when another process hosts the field. It restores the clipboard after **Ctrl + V** unless you copied something else. The phrase stays in your TapBeak draft too. You decide when to send it.
 
 ## Installation
 

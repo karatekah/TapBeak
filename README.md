@@ -270,7 +270,9 @@ Electron captures audio in memory. [The transcriber](src/transcriber.js) sends 1
 
 TapBeak never saves audio. Only [local history](#local-history) can retain dictations between sessions. **Copy any draft edits you need before quitting.**
 
-The Windows helper checks the foreground window and focused field. It uses the native edit control or Unicode keyboard input, leaving the clipboard untouched even if you copy something during transcription. Only the copy buttons write to the clipboard. Password fields, read-only controls and apps that do not expose an editable field are excluded.
+TapBeak checks that the same window and editable field still have keyboard focus. It writes directly into standard Windows text boxes. For other editors it briefly puts the new phrase on the clipboard, presses **Ctrl + V** once and restores the previous contents unless you copied something else. It never presses Enter.
+
+TapBeak asks Windows to exclude the temporary phrase from clipboard history and cloud sync. Other clipboard tools may still see it. If TapBeak cannot safely save the clipboard, it tries Unicode keyboard input. Password fields, read-only controls and apps that do not expose an editable field are excluded.
 
 - **Missing or damaged model?** Download it again in **Settings → Recognition**. If the engine is missing, reinstall the app or, for a source checkout, run `npm run setup` again.
 - **Microphone unavailable?** Check the selected input and enable microphone access for desktop apps in Windows privacy settings.

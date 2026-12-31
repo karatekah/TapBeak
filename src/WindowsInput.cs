@@ -7,6 +7,19 @@ using System.Windows.Automation;
 // This process runs outside Electron so a slow accessibility provider cannot block the UI.
 sealed class Target
 {
+    const uint GA_ROOT = 2;
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct GuiThreadInfo
+    {
+        public int Size, Flags;
+        public IntPtr Active, Focus, Capture, Menu, MoveSize, Caret;
+        public int Left, Top, Right, Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    static extern bool GetGUIThreadInfo(uint thread, ref GuiThreadInfo info);
+
     [DllImport("user32.dll")]
     static extern IntPtr GetForegroundWindow();
 
@@ -26,11 +39,12 @@ sealed class Target
     static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam,
         string text, uint flags, uint timeout, out IntPtr result);
 
-    // INPUT on Windows x64. Only the Unicode keyboard fields are populated.
+    // INPUT on Windows x64, for paste shortcuts and Unicode input.
     [StructLayout(LayoutKind.Explicit, Size = 40)]
     struct Input
     {
         [FieldOffset(0)] public uint Type;
+        [FieldOffset(8)] public ushort Key;
         [FieldOffset(10)] public ushort Scan;
         [FieldOffset(12)] public uint Flags;
     }
@@ -43,24 +57,32 @@ sealed class Target
 
     public readonly IntPtr Window;
     public readonly int ProcessId;
+    readonly IntPtr focus;
     readonly AutomationElement field;
 
-    Target(IntPtr window, int processId, AutomationElement field)
+    Target(IntPtr window, int processId, IntPtr focus, AutomationElement field)
     {
         Window = window;
         ProcessId = processId;
+        this.focus = focus;
         this.field = field;
     }
 
-    static bool IsTextField(AutomationElement element, int pid)
+    // A hosted editor can belong to a different process. Bind to the actual keyboard
+    // destination in the foreground window, including child windows across processes.
+    static IntPtr KeyboardFocus(IntPtr window)
     {
-        if (element == null || element.Current.ProcessId != pid ||
-            !element.Current.HasKeyboardFocus || !element.Current.IsEnabled ||
+        var info = new GuiThreadInfo { Size = Marshal.SizeOf(typeof(GuiThreadInfo)) };
+        return GetGUIThreadInfo(0, ref info) && info.Active == window &&
+            GetAncestor(info.Focus, GA_ROOT) == window ? info.Focus : IntPtr.Zero;
+    }
+
+    static bool IsTextField(AutomationElement element)
+    {
+        if (element == null || !element.Current.HasKeyboardFocus || !element.Current.IsEnabled ||
             element.Current.IsPassword) return false;
         var type = element.Current.ControlType;
-        // Chromium exposes contenteditable chat composers without a textbox role as groups.
-        return type == ControlType.Edit || type == ControlType.Document ||
-            (type == ControlType.Group && HasEditableText(element));
+        return type == ControlType.Edit || type == ControlType.Document || HasEditableText(element);
     }
 
     static bool HasEditableText(AutomationElement element)
@@ -77,29 +99,45 @@ sealed class Target
         if (window == IntPtr.Zero || GetWindowThreadProcessId(window, out pid) == 0 ||
             pid == ownProcess) return null;
 
+        var focus = KeyboardFocus(window);
+        if (focus == IntPtr.Zero) return null;
         var field = AutomationElement.FocusedElement;
         // On the first accessibility query Chromium may expose only an unfocused pane.
         // Wait for its field, never retarget an already identified control.
         for (int retry = 0; retry < 8 && (field == null ||
-            (field.Current.ProcessId == pid && field.Current.ControlType == ControlType.Pane &&
+            (field.Current.ControlType == ControlType.Pane &&
              !field.Current.HasKeyboardFocus)); retry++)
         {
             Thread.Sleep(40);
             if (GetForegroundWindow() != window) return null;
             field = AutomationElement.FocusedElement;
         }
-        if (!IsTextField(field, pid) || GetForegroundWindow() != window) return null;
-        return new Target(window, pid, field);
+        if (!IsTextField(field) || field.Current.ProcessId == ownProcess ||
+            KeyboardFocus(window) != focus || GetForegroundWindow() != window) return null;
+        return new Target(window, pid, focus, field);
     }
 
     bool StillFocused()
     {
         var current = AutomationElement.FocusedElement;
-        if (!IsTextField(current, ProcessId) || !Automation.Compare(field, current)) return false;
+        if (!IsTextField(current) || !Automation.Compare(field, current)) return false;
         // Do not interrupt a mouse selection or a held keyboard shortcut.
         foreach (int key in new[] { 1, 2, 16, 17, 18, 91, 92 })
             if (GetAsyncKeyState(key) < 0) return false;
-        return GetForegroundWindow() == Window;
+        return KeyboardFocus(Window) == focus && GetForegroundWindow() == Window;
+    }
+
+    static bool PasteShortcut()
+    {
+        const uint KEYBOARD = 1, UP = 2;
+        const ushort CONTROL = 0x11, V = 0x56;
+        var keys = new[] {
+            new Input { Type = KEYBOARD, Key = CONTROL },
+            new Input { Type = KEYBOARD, Key = V },
+            new Input { Type = KEYBOARD, Key = V, Flags = UP },
+            new Input { Type = KEYBOARD, Key = CONTROL, Flags = UP }
+        };
+        return SendInput((uint)keys.Length, keys, Marshal.SizeOf(typeof(Input))) == keys.Length;
     }
 
     // Browser and WPF fields often share a window handle with the rest of the page.
@@ -107,7 +145,10 @@ sealed class Target
     {
         var readOnly = current.GetCurrentPropertyValue(ValuePattern.IsReadOnlyProperty, true);
         bool writable = readOnly == AutomationElement.NotSupported ? HasEditableText(current) : false.Equals(readOnly);
-        if (!writable) return false;
+        if (!writable || !StillFocused()) return false;
+
+        bool? pasted = new ClipboardPaste().TryPaste(text, StillFocused, PasteShortcut);
+        if (pasted.HasValue) return pasted.Value;
 
         const uint KEYBOARD = 1, UNICODE = 4, UP = 2;
         var events = new Input[text.Length * 2];
@@ -124,6 +165,9 @@ sealed class Target
     {
         if (String.IsNullOrWhiteSpace(text) || GetForegroundWindow() != Window) return false;
         foreach (char ch in text) if (Char.IsControl(ch)) return false;
+        // Short dictations can finish before the user releases the stop shortcut.
+        for (int i = 0; i < 25 && (GetAsyncKeyState(16) < 0 || GetAsyncKeyState(17) < 0 ||
+             GetAsyncKeyState(18) < 0); i++) Thread.Sleep(10);
         var current = AutomationElement.FocusedElement;
         if (current == null || !Automation.Compare(field, current)) return false;
 
@@ -135,7 +179,7 @@ sealed class Target
             !type.StartsWith("richedit")) return TypeText(current, text);
 
         const int GWL_STYLE = -16, ES_PASSWORD = 0x20, ES_READONLY = 0x800;
-        const uint GA_ROOT = 2, EM_REPLACESEL = 0xC2, SMTO_ABORTIFHUNG = 2;
+        const uint EM_REPLACESEL = 0xC2, SMTO_ABORTIFHUNG = 2;
         if ((GetWindowLong(handle, GWL_STYLE) & (ES_PASSWORD | ES_READONLY)) != 0 ||
             GetAncestor(handle, GA_ROOT) != Window || !StillFocused()) return false;
 

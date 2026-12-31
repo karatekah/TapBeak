@@ -270,7 +270,9 @@ Electron captura el audio en memoria. [El transcriptor](../../src/transcriber.js
 
 TapBeak nunca guarda audio. Solo el [historial local](#historial-local) permite conservar dictados entre sesiones. **Copia los cambios del borrador que necesites antes de salir.**
 
-El componente de Windows verifica la ventana y el campo activos. Usa el control de edición nativo o la entrada de teclado Unicode y conserva el portapapeles incluso si copias algo durante la transcripción. Solo los botones de copia modifican el portapapeles. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
+TapBeak comprueba que el cursor siga en el mismo campo editable de la misma ventana. En los cuadros de texto estándar de Windows escribe directamente. En otros editores coloca la frase nueva en el portapapeles, pulsa **Ctrl + V** una vez y restaura el contenido anterior salvo que hayas copiado algo más. Nunca pulsa Intro.
+
+TapBeak pide a Windows que excluya la frase temporal del historial del portapapeles y de la sincronización en la nube. Otros gestores del portapapeles podrían verla. Si no puede conservar el portapapeles, intenta escribir mediante el teclado Unicode. Se excluyen las contraseñas, los controles de solo lectura y las aplicaciones que no identifican el campo editable.
 
 - **¿Falta el modelo o está dañado?** Vuelve a descargarlo en **Ajustes → Reconocimiento**. Si falta el motor, reinstala la aplicación o, si trabajas desde el código fuente, ejecuta `npm run setup` de nuevo.
 - **¿No funciona el micrófono?** Revisa la entrada seleccionada y permite que las aplicaciones de escritorio usen el micrófono en los ajustes de privacidad de Windows.

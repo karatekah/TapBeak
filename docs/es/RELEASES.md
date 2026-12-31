@@ -12,7 +12,7 @@ El instalador incluye Whisper y ambos modelos de voz. El procesamiento se realiz
 
 ## Dictado en otras aplicaciones
 
-TapBeak ahora reconoce más editores de chat de Chromium y espera brevemente si Windows tarda en identificar el campo. Con **Escritura automática** activada, pulsa **Ctrl + Mayús + Espacio** para empezar y otra vez para terminar. Mantén el cursor en el mismo campo. La frase también aparece en el borrador de TapBeak.
+Con **Escritura automática** activada, pulsa **Ctrl + Mayús + Espacio** para empezar y otra vez para terminar. Mantén el cursor en el mismo campo. TapBeak ahora pega en editores de chat aunque otro proceso gestione el campo. Tras pulsar **Ctrl + V**, restaura el portapapeles salvo que hayas copiado algo más. La frase también queda en el borrador de TapBeak. Tú decides cuándo enviarla.
 
 ## Instalación
 

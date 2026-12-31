@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using System.Windows.Automation;
 using System.Windows.Forms;
 
 // Run explicitly on an interactive desktop. Never send test text to another window.
@@ -9,6 +10,9 @@ class WindowsInputTests
 {
     [DllImport("user32.dll")]
     static extern uint GetClipboardSequenceNumber();
+
+    [DllImport("user32.dll")]
+    static extern IntPtr SetParent(IntPtr child, IntPtr parent);
 
     static void Check(bool condition, string description)
     {
@@ -19,6 +23,24 @@ class WindowsInputTests
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--hosted")
+        {
+            using (var box = new TextBox { Top = 50 })
+            using (var timer = new Timer { Interval = 50 })
+            {
+                SetParent(box.Handle, new IntPtr(long.Parse(args[1])));
+                Environment.ExitCode = 1;
+                if (!box.Focus()) return;
+                int ticks = 0;
+                timer.Tick += delegate {
+                    if (box.Text == "¡Hola!") Environment.ExitCode = 0;
+                    if (Environment.ExitCode == 0 || ++ticks == 120) Application.ExitThread();
+                };
+                timer.Start();
+                Application.Run();
+            }
+            return;
+        }
         if (args.Length == 1)
         {
             // Never inject test input outside the Chromium fixture that launched us.
@@ -75,14 +97,37 @@ class WindowsInputTests
                     var managed = await Task.Run(() => Target.Capture(0));
                     Check(managed != null && managed.Window == window, "captures a windowless text field");
                     Check(!await Task.Run(() => next.Insert("blocked")), "rejects a different field in the same window");
-                    clipboard = GetClipboardSequenceNumber();
+                    var original = Clipboard.GetText();
+                    bool hadImage = Clipboard.ContainsImage();
                     Check(await Task.Run(() => managed.Insert("¡Año 2026!")), "sends Unicode text");
                     await Task.Delay(250);
                     Check(editor.Text == "¡Año 2026!", "the field receives the full phrase");
-                    Check(clipboard == GetClipboardSequenceNumber(), "Unicode input preserves the clipboard");
+                    Check(Clipboard.GetText() == original && Clipboard.ContainsImage() == hadImage,
+                          "the previous clipboard is restored after pasting");
                     field.UseSystemPasswordChar = true;
                     field.Focus();
                     Check(await Task.Run(() => Target.Capture(0)) == null, "rejects password fields");
+
+                    // Like a hosted WebView, the editor and its top-level window have different PIDs.
+                    using (var child = Process.Start(new ProcessStartInfo(Application.ExecutablePath,
+                        "--hosted " + window.ToInt64()) { UseShellExecute = false, CreateNoWindow = true }))
+                    {
+                        bool ready = false;
+                        for (int i = 0; i < 50 && !child.HasExited && !ready; i++)
+                        {
+                            await Task.Delay(100);
+                            ready = await Task.Run(() => {
+                                var focused = AutomationElement.FocusedElement;
+                                return focused != null && focused.Current.ProcessId == child.Id;
+                            });
+                        }
+                        Check(ready, "the hosted field owns keyboard focus");
+                        var hosted = await Task.Run(() => Target.Capture(0));
+                        Check(hosted != null && hosted.Window == window &&
+                              await Task.Run(() => hosted.Insert("¡Hola!")) &&
+                              await Task.Run(() => child.WaitForExit(3000)) && child.ExitCode == 0,
+                              "delivers to a text field hosted in a separate process");
+                    }
                 }
                 catch (Exception error)
                 {

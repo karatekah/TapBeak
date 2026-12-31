@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron')
+const { app, BrowserWindow, clipboard } = require('electron')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -22,14 +22,22 @@ app.whenReady().then(async () => {
   for (let i = 0; i < 50 && !win.isFocused(); i++) await delay(100)
   assert.ok(win.isFocused(), 'Chromium test window must own focus')
 
+  await run(`window.pastes = 0; window.enters = 0
+    document.addEventListener('paste', () => window.pastes++)
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') window.enters++ })`)
   const insert = () => execFile(path.resolve('.local/windows-test.exe'), [String(process.pid)],
     { windowsHide: true, timeout: 5000 })
+  const formats = () => Promise.all(['text/plain', 'text/html', 'image/png'].map(type => clipboard.has(type)))
   for (const id of ['field', 'chat']) {
-    await run(`document.getElementById('${id}').focus()`)
+    await run(`window.pastes = 0; document.getElementById('${id}').focus()`)
+    const previous = await formats()
     await insert()
     const read = () => run(`document.getElementById('${id}').value ?? document.getElementById('${id}').innerText`)
     for (let i = 0; i < 30 && (await read()).trim() !== '¡Hola!'; i++) await delay(30)
-    assert.equal((await read()).trim(), '¡Hola!')
+    assert.ok((await read()).trim() === '¡Hola!', 'only the new phrase appears')
+    assert.equal(await run('window.pastes'), 1, 'one system paste')
+    assert.equal(await run('window.enters'), 0, 'never submit a message')
+    assert.deepEqual(await formats(), previous)
     console.log('PASS Chromium', id, 'receives the phrase once')
   }
   await run('document.getElementById("group").focus()')

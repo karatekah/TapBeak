@@ -6,15 +6,16 @@ const test = process.argv.includes('--test')
 const framework = path.join(process.env.SystemRoot, 'Microsoft.NET', 'Framework64', 'v4.0.30319')
 const output = path.resolve('.local', test ? 'windows-test.exe' : 'windows-input.exe')
 const source = path.resolve('src', 'WindowsInput.cs')
+const paste = path.resolve('src', 'ClipboardPaste.cs')
 const modified = file => statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0
 
 mkdirSync('.local', { recursive: true })
-if (test || modified(output) < Math.max(modified(source), modified(__filename))) {
+if (test || modified(output) < Math.max(modified(source), modified(paste), modified(__filename))) {
   const assemblies = ['UIAutomationClient', 'UIAutomationTypes', 'WindowsBase']
   if (test) assemblies.push('PresentationCore', 'PresentationFramework', 'WindowsFormsIntegration')
   const references = assemblies.map(name => '/reference:' + path.join(framework, 'WPF', name + '.dll'))
   execFileSync(path.join(framework, 'csc.exe'), [
-    '/nologo', '/platform:x64', '/out:' + output, ...references, source,
+    '/nologo', '/platform:x64', '/out:' + output, ...references, source, paste,
     ...(test ? ['/reference:System.Xaml.dll', '/main:WindowsInputTests', path.resolve('tests', 'WindowsInput.cs')] : [])
   ], { stdio: 'inherit', windowsHide: true })
 }
