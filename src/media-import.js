@@ -1,6 +1,7 @@
 const { spawn } = require('node:child_process')
 const path = require('node:path')
 const { transcribe } = require('./transcriber')
+const { createMeeting } = require('./meeting')
 const { applyRules } = require('./vocabulary.mjs')
 
 const rate = 16000
@@ -27,6 +28,15 @@ function boundary(samples) {
 }
 
 async function transcribeMedia(chunks, settings, progress, signal, recognize = transcribe) {
+  const meeting = settings.meeting ? createMeeting(settings.speakerCount, signal) : null
+  try {
+    await processMedia(chunks, settings, progress, signal, recognize, meeting)
+  } finally {
+    meeting?.close()
+  }
+}
+
+async function processMedia(chunks, settings, progress, signal, recognize, meeting) {
   const { language, model, useGpu, dictionary } = settings
   const buffer = Buffer.alloc(capacity * 2)
   const pcm = new Int16Array(buffer.buffer, buffer.byteOffset, capacity)
@@ -38,7 +48,10 @@ async function transcribeMedia(chunks, settings, progress, signal, recognize = t
   async function processBlock(count) {
     signal.throwIfAborted()
     const audio = Float32Array.from(pcm.subarray(0, count), value => value / 32768)
-    const cues = await recognize(audio, { language, model, useGpu, timestamps: true, signal })
+    const options = { language, model, useGpu, timestamps: true, signal }
+    const cues = meeting
+      ? await meeting.transcribe(audio, options, recognize)
+      : await recognize(audio, options)
     signal.throwIfAborted()
     const base = milliseconds(offset)
     offset += count
@@ -47,6 +60,7 @@ async function transcribeMedia(chunks, settings, progress, signal, recognize = t
     for (const cue of cues) {
       signal.throwIfAborted()
       const segment = {
+        ...(meeting && { speaker: cue.speaker }),
         startMs: Math.max(lastEnd, base + cue.startMs),
         endMs: Math.min(processedMs, base + cue.endMs),
         text: applyRules(cue.text, dictionary)

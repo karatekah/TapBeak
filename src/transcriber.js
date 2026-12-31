@@ -42,7 +42,7 @@ function parseCues(output) {
     const [hours, minutes, seconds, ms] = value.split(/[:,]/).map(Number)
     return ((hours * 60 + minutes) * 60 + seconds) * 1000 + ms
   }
-  return output.split(/\r?\n\r?\n/).map(block => {
+  return output.split(/(?:\r?\n){2,}/).map(block => {
     const [index, range, ...lines] = block.split(/\r?\n/)
     if (!/^\d+$/.test(index) || !/^\d+:\d\d:\d\d,\d{3} --> \d+:\d\d:\d\d,\d{3}$/.test(range)) {
       throw new Error('Invalid Whisper timestamps')
@@ -55,6 +55,7 @@ function parseCues(output) {
 function runWhisper(execute, wav, { model, language, timestamps, signal }, gpu) {
   signal?.throwIfAborted()
   const args = ['-m', 'ggml-' + model + '.bin', '-l', language, timestamps ? '-osrt' : '-otxt', '-of', '-', '-f', '-']
+  if (timestamps === 'words') args.push('-ml', '1', '-sow')
   // Keep the plugin outside ggml's auto-discovery directory, including on CPU retries.
   const env = { ...process.env }
   for (const key of Object.keys(env)) {

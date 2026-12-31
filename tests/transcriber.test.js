@@ -53,6 +53,15 @@ test('file imports request in-memory cue times and skip silent audio', async () 
   assert.equal(calls[0].args[calls[0].args.indexOf('-of') + 1], '-')
 })
 
+test('meeting recognition skips blank SRT tokens but retains the final word at the cutoff', async () => {
+  const { recognize, calls } = engine([{
+    text: '1\r\n00:00:00,000 --> 00:00:00,040\r\n\r\n\r\n2\r\n00:00:00,040 --> 00:00:00,990\r\n See\r\n\r\n3\r\n00:00:00,990 --> 00:00:00,990\r\n you.\r\n'
+  }])
+  const words = await recognize(new Float32Array(16000).fill(0.1), { timestamps: 'words' })
+  assert.deepEqual(words.map(w => w.text), ['See', 'you.'])
+  assert.ok(calls[0].args.includes('-sow'))
+})
+
 test('cancelling a GPU file import stops recognition without retrying or disabling GPU', async () => {
   const controller = new AbortController()
   const calls = []
