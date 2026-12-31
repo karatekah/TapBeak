@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="history.css">
     <link rel="stylesheet" href="writing.css">
     <link rel="stylesheet" href="import.css">
+    <link rel="stylesheet" href="meeting.css">
     <script type="module" src="renderer.js"></script>
   </head>
   <body>
@@ -43,6 +44,13 @@
         <button type="button" id="openImport" disabled aria-haspopup="dialog" aria-controls="importDialog">
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path d="M3 14V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v6M3 14v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5M12 10v7m-3-3 3 3 3-3" stroke-linejoin="round"/>
+          </svg>
+          <span></span>
+        </button>
+        <button type="button" id="openMeeting" disabled aria-haspopup="dialog" aria-controls="meetingDialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3.5"/>
+            <path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-15a3.5 3.5 0 0 1 0 7m2.5 2.5Q22 16 22 20"/>
           </svg>
           <span></span>
         </button>
@@ -95,6 +103,41 @@
         </button>
       </footer>
     </main>
+    <dialog id="meetingDialog" aria-labelledby="meetingTitle" aria-describedby="meetingStatus">
+      <div class="dialogHeading">
+        <h2 id="meetingTitle"></h2>
+        <span id="meetingTime" dir="ltr"></span>
+      </div>
+      <div id="meetingSetup">
+        <div class="meetingCount">
+          <label for="speakerCount" id="speakerCountLabel"></label>
+          <select id="speakerCount" autofocus></select>
+        </div>
+        <p id="meetingPrivacy"></p>
+      </div>
+      <p id="meetingFile" dir="auto" hidden></p>
+      <progress id="meetingProgress" hidden aria-labelledby="meetingTitle"></progress>
+      <p id="meetingStatus" role="status"></p>
+      <div id="speakerNames" hidden></div>
+      <div id="meetingTurns" hidden></div>
+      <div class="actions">
+        <button type="button" id="cancelMeeting"></button>
+        <button type="button" id="importMeeting"></button>
+        <button type="button" id="recordMeeting"></button>
+        <button type="button" id="stopMeeting" hidden></button>
+        <button type="button" id="discardMeeting" hidden></button>
+        <button type="button" id="appendMeeting" hidden></button>
+      </div>
+    </dialog>
+    <template id="meetingTurn">
+      <div class="meetingTurn">
+        <div>
+          <span class="turnTime" dir="ltr"></span>
+          <select class="turnSpeaker"></select>
+        </div>
+        <textarea class="turnText" rows="2" dir="auto" spellcheck="false"></textarea>
+      </div>
+    </template>
     <dialog id="importDialog" aria-labelledby="importTitle" aria-describedby="importFileName importStatus">
       <div class="dialogHeading">
         <h2 id="importTitle"></h2>

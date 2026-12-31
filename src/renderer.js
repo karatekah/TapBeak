@@ -5,6 +5,7 @@ import { createOriginal } from './original.mjs'
 import { createHistoryDialog } from './history-dialog.mjs'
 import { createUpdateDialog } from './update-dialog.mjs'
 import { createImportDialog } from './import-dialog.mjs'
+import { createMeetingDialog } from './meeting-dialog.mjs'
 
 const spanish = navigator.language.startsWith('es')
 const label = (english, spanishText) => spanish ? spanishText : english
@@ -51,6 +52,7 @@ let latest = ''
 const settings = createSettings(label, updateShortcut)
 const updates = createUpdateDialog(label)
 const files = createImportDialog(label, transcript, messages)
+const meeting = createMeetingDialog(label, transcript, messages)
 const recovery = createOriginal(label, transcript, copyText)
 
 transcript.setAttribute('aria-label', label('Transcript', 'Transcripción'))
@@ -91,6 +93,7 @@ copyLatest.addEventListener('click', () => copyText(latest, copyLatest))
 function render(phase, { text, error, cancelled, delivery, original, fallback, stream, dictionaryApplied, historyError, recognition } = {}) {
   settings.setBusy(phase !== 'idle')
   files.setBusy(phase !== 'idle')
+  meeting.setBusy(phase !== 'idle')
   historyDialog.update(phase, text, historyError)
   document.querySelector('#assistant').disabled = phase !== 'idle'
   const active = phase === 'recording'
@@ -147,6 +150,7 @@ window.dictation.onToggle(() => {
 })
 window.dictation.onCancel(recording.cancel)
 function deferUpdate() {
+  if (meeting.open) return meeting.deferUpdate()
   if (files.open) return files.deferUpdate()
   const hint = label('Finish dictation or the assistant, then quit again.',
     'Termina el dictado o el asistente y vuelve a salir.')
@@ -156,7 +160,8 @@ function deferUpdate() {
 window.dictation.onUpdateDeferred(deferUpdate)
 // A renderer-initiated close can bypass BrowserWindow's native close event.
 window.addEventListener('beforeunload', event => {
-  if (!updates.ready || !(files.open || record.disabled || record.classList.contains('recording') || assistant.busy)) return
+  const busy = files.open || meeting.open || record.disabled || record.classList.contains('recording') || assistant.busy
+  if (!meeting.capturing && !(updates.ready && busy)) return
   event.preventDefault()
   event.returnValue = false
   deferUpdate()

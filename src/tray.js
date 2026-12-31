@@ -22,7 +22,7 @@ function attachTray(window) {
   })
   window.on('closed', removeTray)
   window.on('close', event => {
-    if (!tray || window.webContents.isCrashed()) return
+    if (event.defaultPrevented || !tray || window.webContents.isCrashed()) return
     event.preventDefault()
     window.hide()
   })

@@ -3,14 +3,16 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import { launch } from './check-launch.mjs'
+import { checkMeeting } from './check-meeting.mjs'
 
-// Substitute the OS file picker only in the disposable extraction. All paths
+// Substitute external interfaces only in the disposable extraction. All paths
 // come from the test operator. No test switches are shipped with the app.
 export async function checkImport(root, folder) {
   const audio = process.env.SPEECH_TEST_WAV
   const video = process.env.SPEECH_TEST_VIDEO
+  const meeting = process.env.SPEECH_TEST_MEETING
   const files = [audio, video].filter(Boolean).map(file => path.resolve(file))
-  if (!files.length) return
+  if (!files.length && !meeting) return
   assert.equal(path.dirname(folder), path.resolve('.local'))
   assert.match(path.basename(folder), /^installer-test-[A-Za-z0-9]{6}$/)
   assert.equal(root, path.join(folder, 'Programs', 'TapBeak'))
@@ -23,11 +25,15 @@ export async function checkImport(root, folder) {
     shortcut: '', language: 'es', useGpu: process.env.SPEECH_REQUIRE_GPU === '1',
     historyEnabled: true, autoInsert: false
   }))
-  const choices = [files.at(-1), ...files]
-  const picker = 'const fixtures = ' + JSON.stringify(choices) + '\n' +
-    'require("electron").dialog.showOpenDialog = async () => ({ filePaths: [fixtures.shift()] })\n'
+  function prepare(choices, hooks = '') {
+    const picker = 'const fixtures = ' + JSON.stringify(choices) + '\n' +
+      'require("electron").dialog.showOpenDialog = async () => ({ filePaths: [fixtures.shift()] })\n'
+    fs.writeFileSync(main, Buffer.concat([Buffer.from(picker + hooks), original]))
+  }
   try {
-    fs.writeFileSync(main, Buffer.concat([Buffer.from(picker), original]))
+    if (meeting) await checkMeeting(root, folder, path.resolve(meeting), prepare)
+    if (!files.length) return
+    prepare([files.at(-1), ...files])
     await launch(root, profile, null, false, async (run, wait) => {
       await run('transcript.value = "Draft"; openImport.click()')
       await wait(() => run('importDialog.open && !!importTime.textContent'), 'media reader')

@@ -1,0 +1,155 @@
+#openMeeting {
+  flex: none;
+  height: 30px;
+  gap: 5px;
+  padding-inline: 11px;
+  border-radius: 15px;
+  color: var(--accent);
+  background: var(--tint);
+  font-size: 13px;
+}
+#openMeeting:hover:enabled { background: var(--hover); }
+#openMeeting:disabled { color: var(--muted); background: var(--quiet); }
+#quickMode { min-width: 0; }
+
+#meetingDialog {
+  top: 46px;
+  width: min(460px, 100% - 32px);
+  max-height: calc(100vh - 62px);
+  font-size: 14px;
+}
+#meetingDialog:has(#meetingTurns:not([hidden])) {
+  width: min(760px, 100% - 32px);
+  padding-block: 14px;
+}
+#meetingDialog[open] { display: flex; flex-direction: column; }
+#meetingDialog .dialogHeading { gap: 2px 10px; flex-wrap: wrap; }
+#meetingTime {
+  font-size: 13px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+#meetingDialog.live #meetingTime { color: var(--red); font-weight: 600; }
+#meetingDialog.live #meetingTime::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#meetingSetup { margin-top: 12px; }
+.meetingCount { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+#speakerCount { width: auto; border-color: #7a8999; }
+#meetingPrivacy, #meetingStatus, #meetingFile {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+#meetingPrivacy { margin-top: 12px; }
+#meetingFile {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#meetingStatus.error { color: var(--red); }
+#meetingProgress { width: 100%; height: 10px; margin-top: 8px; accent-color: var(--accent); }
+#speakerNames:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 6px 8px;
+  max-height: 126px;
+  overflow: auto;
+  padding: 6px;
+  margin: 3px -6px;
+  flex: none;
+}
+#speakerNames label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--accent);
+}
+#speakerNames input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #7a8999;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font: inherit;
+  color: var(--ink);
+}
+#speakerNames input::placeholder { color: var(--muted); font-weight: 400; }
+#meetingTurns {
+  min-height: 70px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 6px;
+  margin-inline: -6px;
+  border-block: 1px solid var(--border);
+}
+.meetingTurn {
+  display: grid;
+  grid-template-columns: clamp(113px, 25%, 155px) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding-block: 6px;
+}
+.meetingTurn + .meetingTurn { border-top: 1px solid var(--line); }
+.turnTime {
+  display: block;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.turnSpeaker {
+  height: 30px;
+  width: 100%;
+  text-overflow: ellipsis;
+  padding: 2px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--tint);
+  border: 1px solid #7a8999;
+}
+.turnText {
+  min-height: 54px;
+  field-sizing: content;
+  padding: 6px 8px;
+  line-height: 1.45;
+  border-radius: 8px;
+  font-size: 14px;
+  border-color: #7a8999;
+}
+#meetingDialog .actions { padding-top: 12px; flex: none; }
+#meetingDialog .actions button { padding: 8px 13px; }
+#cancelMeeting, #discardMeeting { background: var(--quiet); }
+#cancelMeeting { margin-right: auto; }
+#importMeeting { color: var(--accent); background: var(--tint); }
+#recordMeeting { background: var(--primary); color: var(--ink); }
+#stopMeeting { background: var(--red); color: white; }
+#appendMeeting { color: white; background: var(--accent); }
+#meetingDialog button:enabled:hover { filter: brightness(.92); }
+#meetingDialog button:disabled { color: var(--muted); background: var(--quiet); }
+@media (max-width: 410px), (max-height: 420px) {
+  #meetingDialog, #meetingDialog:has(#meetingTurns:not([hidden])) { padding: 12px; }
+  #meetingDialog h2 { font-size: 16px; }
+  #meetingDialog .actions { padding-top: 8px; gap: 5px; }
+  #meetingDialog .actions button { font-size: 13px; padding: 7px 9px; }
+  #meetingTime { font-size: 12px; }
+  #speakerCount { height: 32px; font-size: 13px; }
+  #meetingStatus { margin-top: 5px; }
+  #speakerNames:not([hidden]) { margin-block: 0; }
+  #speakerNames input { font-size: 13px; }
+  .meetingTurn { gap: 6px; }
+  .turnText { padding: 5px 6px; }
+}
+@media (max-width: 400px) {
+  .modeBar { gap: 5px; }
+  #openImport, #openMeeting { padding-inline: 7px; gap: 3px; }
+  #quickMode { padding-inline: 5px; }
+}
