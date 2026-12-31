@@ -17,8 +17,19 @@ class WindowsInputTests
     }
 
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
+        if (args.Length == 1)
+        {
+            // Never inject test input outside the Chromium fixture that launched us.
+            int browserPid = int.Parse(args[0]);
+            bool inserted = Task.Run(() => {
+                var target = Target.Capture(0);
+                return target != null && target.ProcessId == browserPid && target.Insert("¡Hola!");
+            }).Result;
+            Environment.ExitCode = inserted ? 0 : 1;
+            return;
+        }
         using (var form = new Form { Text = "TapBeak input test · Keep this window focused" })
         {
             form.Width = 480;

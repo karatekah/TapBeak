@@ -10,6 +10,10 @@ Revisa los turnos con sus marcas de tiempo, asigna nombres y corrige las interve
 
 El instalador incluye Whisper y ambos modelos de voz. El procesamiento se realiza en el equipo sin necesidad de una cuenta en la nube. Las referencias de voz solo duran una reunión. TapBeak deja la reunión fuera del historial de dictados y evita escribir en otras aplicaciones. Revisa las etiquetas y los tiempos cuando las voces se parezcan o se solapen.
 
+## Dictado en otras aplicaciones
+
+TapBeak ahora reconoce más editores de chat de Chromium y espera brevemente si Windows tarda en identificar el campo. Con **Escritura automática** activada, pulsa **Ctrl + Mayús + Espacio** para empezar y otra vez para terminar. Mantén el cursor en el mismo campo. La frase también aparece en el borrador de TapBeak.
+
 ## Instalación
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Guía de reuniones](README.md#reuniones)

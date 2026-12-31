@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Windows.Automation;
 
 // This process runs outside Electron so a slow accessibility provider cannot block the UI.
@@ -57,7 +58,16 @@ sealed class Target
             !element.Current.HasKeyboardFocus || !element.Current.IsEnabled ||
             element.Current.IsPassword) return false;
         var type = element.Current.ControlType;
-        return type == ControlType.Edit || type == ControlType.Document;
+        // Chromium exposes contenteditable chat composers without a textbox role as groups.
+        return type == ControlType.Edit || type == ControlType.Document ||
+            (type == ControlType.Group && HasEditableText(element));
+    }
+
+    static bool HasEditableText(AutomationElement element)
+    {
+        object pattern;
+        return element.TryGetCurrentPattern(TextPattern.Pattern, out pattern) &&
+            false.Equals(((TextPattern)pattern).DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute));
     }
 
     public static Target Capture(int ownProcess)
@@ -68,6 +78,16 @@ sealed class Target
             pid == ownProcess) return null;
 
         var field = AutomationElement.FocusedElement;
+        // On the first accessibility query Chromium may expose only an unfocused pane.
+        // Wait for its field, never retarget an already identified control.
+        for (int retry = 0; retry < 8 && (field == null ||
+            (field.Current.ProcessId == pid && field.Current.ControlType == ControlType.Pane &&
+             !field.Current.HasKeyboardFocus)); retry++)
+        {
+            Thread.Sleep(40);
+            if (GetForegroundWindow() != window) return null;
+            field = AutomationElement.FocusedElement;
+        }
         if (!IsTextField(field, pid) || GetForegroundWindow() != window) return null;
         return new Target(window, pid, field);
     }
@@ -86,13 +106,8 @@ sealed class Target
     bool TypeText(AutomationElement current, string text)
     {
         var readOnly = current.GetCurrentPropertyValue(ValuePattern.IsReadOnlyProperty, true);
-        if (readOnly == AutomationElement.NotSupported)
-        {
-            object pattern;
-            if (!current.TryGetCurrentPattern(TextPattern.Pattern, out pattern)) return false;
-            readOnly = ((TextPattern)pattern).DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
-        }
-        if (!false.Equals(readOnly)) return false;
+        bool writable = readOnly == AutomationElement.NotSupported ? HasEditableText(current) : false.Equals(readOnly);
+        if (!writable) return false;
 
         const uint KEYBOARD = 1, UNICODE = 4, UP = 2;
         var events = new Input[text.Length * 2];

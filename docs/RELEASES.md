@@ -10,6 +10,10 @@ Review the timed turns, give each speaker a name and correct individual lines. *
 
 Whisper and both speaker models are included. Processing runs locally, without a cloud account. Voice references last for one meeting. TapBeak leaves the meeting out of dictation history and keeps it out of other apps. Check the labels and times when speakers overlap or sound similar.
 
+## Dictation in other apps
+
+TapBeak now recognizes more Chromium chat editors and waits briefly when Windows needs time to identify the field. With **Automatic insertion** on, press **Ctrl + Shift + Space** to start and again to stop. Keep the same field focused. Your phrase also appears in the TapBeak draft.
+
 ## Installation
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [Meeting guide](../README.md#meetings)
