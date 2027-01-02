@@ -23,20 +23,56 @@ test('unsupported language codes never reach the engine', async () => {
 })
 
 // Replace only the Windows process boundary. Capture exactly what the CLI receives on stdin.
-function engine(replies) {
+function engine(replies, check) {
   const calls = []
   const recognize = createTranscriber((file, args, options, done) => ({
     stdin: {
       on() {},
       end(wav) {
-        calls.push({ args, options, wav: Buffer.from(wav) })
+        calls.push({ file, args, options, wav: Buffer.from(wav) })
         const { error, text, log } = replies.shift()
         done(error, text, log)
       }
     }
-  }))
+  }), check)
   return { calls, recognize }
 }
+
+test('GGUF recognition isolates libraries and CPU retries, with native timestamps for meetings', async () => {
+  const cues = [{ startMs: 30, endMs: 410, text: '¡Hola!' }]
+  const { recognize, calls } = engine([
+    { error: new Error('GPU failed') },
+    { text: JSON.stringify({ text: '¡Hola!', backend: 'cpu', cues }) },
+    { text: 'Whisper', log: 'whisper_backend_init_gpu: using Vulkan0 backend' }
+  ], async () => ({ ready: true }))
+  const samples = new Float32Array(16000).fill(0.3)
+  const options = { model: 'parakeet-ultra', language: 'es', timestamps: 'words', useGpu: true }
+  await assert.rejects(recognize(samples, { ...options, language: 'ja' }), /language/)
+  assert.deepEqual(await recognize(samples, options), cues)
+  assert.match(calls[0].file, /transcribe[\\/]transcribe-local\.exe$/)
+  assert.match(calls[0].args[0], /[\\/]parakeet-ultra\.gguf$/)
+  assert.deepEqual(calls[0].args.slice(1), ['es', 'words', 'gpu'])
+  assert.equal(calls[0].options.env.GGML_BACKEND_PATH, undefined)
+  assert.equal(calls[1].args.at(-1), 'cpu')
+  assert.deepEqual(calls[0].wav, calls[1].wav)
+  assert.equal(await recognize(samples, { useGpu: true }), 'Whisper')
+  assert.equal(calls[2].options.env.GGML_BACKEND_PATH, 'gpu/ggml-vulkan.dll')
+})
+
+test('Parakeet imports reject corrupt output instead of inventing timestamps', async () => {
+  const input = new Float32Array(16000).fill(0.1)
+  const config = { model: 'parakeet-v3', language: 'auto', timestamps: true }
+  const valid = { text: 'Hola', backend: 'cpu', cues: [{ startMs: 10, endMs: 840, text: 'Hola' }] }
+  const { recognize, calls } = engine([
+    { text: 'incomplete' },
+    { text: JSON.stringify({ ...valid, cues: [] }) },
+    { text: JSON.stringify({ ...valid, cues: [{ startMs: 88, endMs: 3, text: 'Hola' }] }) },
+    { text: JSON.stringify(valid) }
+  ], async () => ({ ready: true }))
+  for (let i = 0; i < 3; i++) await assert.rejects(recognize(input, config), /Invalid recognition/)
+  assert.deepEqual(await recognize(input, config), valid.cues)
+  assert.deepEqual(calls[0].args.slice(1), ['auto', 'segments', 'cpu'])
+})
 
 test('file imports request in-memory cue times and skip silent audio', async () => {
   const { recognize, calls } = engine([{

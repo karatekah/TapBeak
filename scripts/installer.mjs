@@ -6,6 +6,7 @@ import { NtExecutable, NtExecutableResource, Data, Resource } from 'resedit'
 import pkg from '../package.json' with { type: 'json' }
 import { library } from '../src/models.js'
 import { installWhisper } from './whisper-runtime.js'
+import { installTranscribe } from './transcribe-runtime.js'
 import { installSpeakers } from './speaker-runtime.js'
 
 if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Build on Windows x64')
@@ -72,6 +73,7 @@ try {
     fs.copyFileSync(path.join('scripts', name), path.join(root, name))
   }
   installWhisper(engine)
+  installTranscribe(engine)
   installSpeakers(app)
   for (const name of ['windows-input.exe', 'apply-update.exe', 'media-reader.exe', 'ggml-base.bin']) {
     fs.copyFileSync(path.join('.local', name), path.join(engine, name))

@@ -193,6 +193,19 @@ test('only new profiles suggest the Windows language and need the first dictatio
   assert.equal(updated.autoInsert, false)
 })
 
+test('an incompatible language cannot replace working model preferences', t => {
+  const file = profile(t)
+  const settings = openSettings(file, { register: () => true, unregister() {} })
+  for (const model of ['parakeet-ultra', 'parakeet-v3']) {
+    settings.save({ ...settings.get(), model, language: 'es' })
+    assert.equal(readPreferences(file).model, model)
+    assert.deepEqual(settings.save({ ...settings.get(), language: 'ja' }), { error: 'language' })
+    assert.equal(readPreferences(file).language, 'es')
+    fs.writeFileSync(file, JSON.stringify({ model, language: 'ja' }))
+    assert.equal(readPreferences(file).language, 'auto')
+  }
+})
+
 test('recognition remembers a fixed language or automatic detection', t => {
   const file = profile(t)
   const settings = openSettings(file, keyboard(), () => {})

@@ -5,7 +5,7 @@ export function createDictionary(label, error) {
   const list = document.querySelector('#ruleList')
   const add = document.querySelector('#addRule')
   const count = document.querySelector('#ruleCount')
-  const heard = label('Whisper writes', 'Whisper escribe')
+  const heard = label('Recognized text', 'Texto reconocido')
   const written = label('Replace with', 'Reemplazar por')
   const remove = label('Delete rule', 'Eliminar regla')
   document.querySelector('#dictionaryTab').textContent = label('Dictionary', 'Diccionario')

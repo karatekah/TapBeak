@@ -13,6 +13,8 @@ const shortcuts = new Set(modifiers.flatMap(combo => keys.map(key => combo + '+'
 function preferences(values, dictionary = parseRules(values?.dictionary).rules || [],
   modes = parseModes(values?.writingModes, values?.writingMode)) {
   const textModel = localName(values?.textModel) ? values.textModel : ''
+  const model = models.find(item => item.id === values?.model) ?? models.find(item => item.id === 'base')
+  const language = languages.includes(values?.language) ? values.language : 'es'
   return {
     assistantShortcut: values?.assistantShortcut === true,
     autoInsert: values?.autoInsert === true,
@@ -20,8 +22,8 @@ function preferences(values, dictionary = parseRules(values?.dictionary).rules |
     closeToTray: values?.closeToTray === true,
     historyEnabled: values?.historyEnabled === true,
     useGpu: values?.useGpu === true,
-    model: models.some(({ id }) => id === values?.model) ? values.model : 'base',
-    language: languages.includes(values?.language) ? values.language : 'es',
+    model: model.id,
+    language: model.languages.includes(language) ? language : 'auto',
     dictionary,
     textModel,
     improveText: values?.improveText === true && Boolean(textModel) && !modes.error,
@@ -89,6 +91,10 @@ function openSettings(file, keyboard, toggle, assist, locale) {
   }
 
   function save(values) {
+    const model = models.find(item => item.id === values.model)
+    if (model && values.language !== undefined && !model.languages.includes(values.language)) {
+      return { error: 'language' }
+    }
     const validation = parseRules(values.dictionary)
     if (validation.error) return validation
     const modes = parseModes(values.writingModes, values.writingMode)

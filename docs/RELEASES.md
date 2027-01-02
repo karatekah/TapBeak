@@ -1,14 +1,30 @@
-# TapBeak 1.1.1 for Windows
+# TapBeak 1.1.2 for Windows
 
 [Español](es/RELEASES.md)
 
-## Search speech models
+## Seven local speech models
+
+Open **Settings → Recognition**. Choose your language, search for a model and select **Download**. Once it is verified, select the model and press **Save**. The setting applies to dictation, audio and video files, meeting transcripts and spoken instructions.
+
+- New in 1.1.2, Parakeet Ultra and Parakeet TDT 0.6B v3 support 25 languages including Spanish. Both run locally on CPU or Vulkan.
+- The two Whisper Large-v3 choices from 1.1.1 are available alongside Tiny, Base and Small. Base remains included. Updates preserve the model you selected.
+- In our Spanish test all four additions transcribed a complete sentence. For isolated words, try Whisper with the language selected. Both Parakeet models misheard “hola” on its own.
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Model guide](../README.md#recognition) · [Installation](../README.md#quick-start)
+
+Quit TapBeak before installing manually. Verify the installer against its SHA-256 checksum. The checksum has an Ed25519 signature. The Windows executable has no Authenticode certificate.
+
+<!-- release-history -->
+
+## TapBeak 1.1.1 for Windows
+
+[Español](es/RELEASES.md)
+
+### Search speech models
 
 Open **Settings → Recognition** to search, filter and manage local models. Whisper Large-v3 Turbo and Large-v3 are available as optional Q5_0 downloads. Base remains included and your previous selection stays in use.
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Model guide](../README.md#recognition)
-
-<!-- release-history -->
 
 ## TapBeak 1.1.0 for Windows
 

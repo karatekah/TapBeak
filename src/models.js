@@ -19,6 +19,9 @@ const languages = [
   'tl', 'mg', 'as', 'tt', 'haw', 'ln', 'ha', 'ba', 'jw', 'su'
 ]
 
+const parakeet = ['auto', 'bg', 'hr', 'cs', 'da', 'nl', 'en', 'et', 'fi', 'fr', 'de', 'el', 'hu',
+  'it', 'lv', 'lt', 'mt', 'pl', 'pt', 'ro', 'sk', 'sl', 'es', 'sv', 'ru', 'uk']
+
 const models = [
   { id: 'tiny', name: 'Whisper Tiny', bytes: 77691713,
     sha256: 'be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21' },
@@ -29,8 +32,18 @@ const models = [
   { id: 'large-v3-turbo-q5_0', name: 'Whisper Large-v3 Turbo', bytes: 574041195,
     sha256: '394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2' },
   { id: 'large-v3-q5_0', name: 'Whisper Large-v3', bytes: 1081140203,
-    sha256: 'd75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1' }
+    sha256: 'd75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1' },
+  { id: 'parakeet-ultra', name: 'Parakeet Ultra', engine: 'parakeet', languages: parakeet, bytes: 740363168,
+    url: 'https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q8_0.gguf',
+    sha256: '007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59' },
+  { id: 'parakeet-v3', name: 'Parakeet TDT 0.6B v3', engine: 'parakeet', languages: parakeet, bytes: 739508576,
+    url: 'https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf/resolve/d8d8c32cb2017c57e5307767343e97870f8a7f53/parakeet-tdt-0.6b-v3-Q8_0.gguf',
+    sha256: '5859f77944efcd8eafa23a6350731960b2b55b2203df51f319665c807d802cc7' }
 ].map(model => ({ engine: 'whisper', languages, ...model }))
+
+function modelFile({ id, engine = 'whisper' }) {
+  return engine === 'whisper' ? 'ggml-' + id + '.bin' : id + '.gguf'
+}
 
 function createLibrary(directory, { catalog = models, request = fetch } = {}) {
   const checks = new Map()
@@ -39,7 +52,7 @@ function createLibrary(directory, { catalog = models, request = fetch } = {}) {
   function entry(id) {
     const model = catalog.find(item => item.id === id)
     if (!model) throw new Error('Unknown model')
-    return { ...model, file: path.join(directory, 'ggml-' + id + '.bin') }
+    return { ...model, file: path.join(directory, modelFile(model)) }
   }
 
   async function verify({ file, sha256 }) {
@@ -68,7 +81,7 @@ function createLibrary(directory, { catalog = models, request = fetch } = {}) {
   async function download(model, signal, progress) {
     const { file, bytes, sha256 } = model
     const partial = file + '.part'
-    const response = await request(source + path.basename(file), { signal })
+    const response = await request(model.url ?? source + path.basename(file), { signal })
     if (!response.ok || !response.body) throw new Error('Download failed')
     const hash = createHash('sha256')
     let received = 0
@@ -122,7 +135,7 @@ function createLibrary(directory, { catalog = models, request = fetch } = {}) {
 
   function list() {
     return Promise.all(catalog.map(async ({ id, name, bytes, engine, languages }) => ({
-      id, name, bytes, engine, languages, meetings: true, recommended: false, installed: await installed(id)
+      id, name, bytes, engine, languages, meetings: true, installed: await installed(id)
     })))
   }
 
@@ -137,4 +150,4 @@ function createLibrary(directory, { catalog = models, request = fetch } = {}) {
 }
 
 const library = createLibrary(path.join(__dirname, '..', '.local'))
-module.exports = { createLibrary, library, models, languages }
+module.exports = { createLibrary, library, models, languages, modelFile }

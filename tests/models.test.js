@@ -22,6 +22,30 @@ test('the catalog exposes verified multilingual choices without exposing downloa
   }
 })
 
+test('Parakeet downloads use their own pinned GGUF files and protect the selected model', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'speech-gguf-'))
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+  const sha256 = createHash('sha256').update('model').digest('hex')
+  const parakeets = catalog.filter(m => m.engine === 'parakeet')
+  assert.deepEqual(parakeets.map(m => m.id), ['parakeet-ultra', 'parakeet-v3'])
+  for (const model of parakeets) {
+    assert.equal(model.languages.length, 26) // Includes auto.
+    assert.ok(!model.languages.includes('ja'))
+    const lib = createLibrary(directory, {
+      catalog: [{ ...model, bytes: 5, sha256 }],
+      request(url) {
+        assert.equal(url, model.url)
+        assert.match(url, /^https:\/\/huggingface\.co\/handy-computer\/parakeet-[\w.-]+\/resolve\/[a-f0-9]{40}\/[\w.-]+-Q8_0\.gguf$/)
+        return new Response('model')
+      }
+    })
+    await lib.install(model.id)
+    assert.deepEqual(fs.readdirSync(directory), [model.id + '.gguf'])
+    assert.throws(() => lib.remove(model.id, model.id))
+    lib.remove(model.id, 'base')
+  }
+})
+
 function library(t, request) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'speech-models-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))

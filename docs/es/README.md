@@ -26,7 +26,7 @@ Coloca el cursor en un campo de texto, pulsa **Ctrl + Mayús + Espacio** y habla
 
 ### Instalar en Windows 11 x64
 
-La v1.1.0 separa las voces de una reunión grabada o en directo. La importación de audio y vídeo está disponible desde la v1.0.7. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3, los modos de escritura desde la v1.0.4, la aceleración por GPU desde la v1.0.5 y las actualizaciones automáticas desde la v1.0.6.
+La v1.1.2 ofrece siete modelos de voz locales. La v1.1.0 separa las voces de una reunión grabada o en directo. La importación de audio y vídeo está disponible desde la v1.0.7. La guía inicial está disponible desde la v1.0.1, el diccionario desde la v1.0.2, el historial desde la v1.0.3, los modos de escritura desde la v1.0.4, la aceleración por GPU desde la v1.0.5 y las actualizaciones automáticas desde la v1.0.6.
 
 1. Descarga el instalador de Windows y su archivo `.exe.sha256` desde [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest). Si compilaste la aplicación, encontrarás ambos archivos en `dist/`.
 2. Desde la carpeta de descargas, compara el SHA-256 del instalador con el publicado antes de abrirlo. El ejecutable no tiene certificado Authenticode. A partir de la v1.0.6, TapBeak usa una firma independiente para las actualizaciones automáticas.
@@ -54,7 +54,7 @@ npm run setup
 npm start
 ```
 
-La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), el [módulo Vulkan de ggml](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) de unos 141 MiB. Para las reuniones también descarga y verifica los modelos pyannote segmentation 3.0 y WeSpeaker VoxCeleb ResNet34 (unos 31 MiB en total una vez instalados). Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
+La primera instalación requiere internet para descargar Electron, la versión para CPU de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), el [módulo Vulkan de ggml](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) y el [modelo Base multilingüe](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) de unos 141 MiB. Para Parakeet instala [transcribe.cpp 0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0) con CPU y Vulkan. Para las reuniones también descarga y verifica los modelos pyannote segmentation 3.0 y WeSpeaker VoxCeleb ResNet34 (unos 31 MiB en total una vez instalados). Después puedes ejecutar **`npm start`** sin conexión desde la carpeta del proyecto.
 
 ## Primer dictado
 
@@ -170,10 +170,10 @@ Si usas la v1.0.5 o una versión anterior, instala manualmente la última versi�
 
 ### Reconocimiento
 
-Abre **Ajustes → Reconocimiento** o pulsa el modelo y el idioma debajo del editor. Elige uno de los 99 idiomas o selecciona **Automático** para detectar el idioma de cada grabación. Para frases cortas, conviene elegir un idioma concreto. La aplicación transcribe en el idioma original.
+Abre **Ajustes → Reconocimiento** o pulsa el modelo y el idioma debajo del editor. Whisper admite los 99 idiomas del selector y Parakeet admite 25, incluido el español. Selecciona **Automático** para detectar el idioma de cada grabación. Para frases cortas, conviene elegir un idioma concreto. La aplicación transcribe en el idioma original.
 
 <p align="center">
-  <img src="../assets/recognition-es.png" width="460" alt="Reconocimiento con GPU activada, tiempo del último dictado y Whisper Base seleccionado" />
+  <img src="../assets/recognition-es.png" width="460" alt="Buscador de modelos con Whisper Base en uso y seis descargas disponibles" />
 </p>
 
 Desde la v1.1.1 puedes buscar por nombre y filtrar por idioma, modelos instalados o compatibilidad con reuniones. Elige un modelo instalado y pulsa **Guardar**. El próximo dictado usará los nuevos ajustes.
@@ -185,6 +185,10 @@ Desde la v1.1.1 puedes buscar por nombre y filtrar por idioma, modelos instalado
 | Small | 465 MiB | Para priorizar la precisión si dispones de más CPU y memoria |
 | Whisper Large-v3 Turbo (Q5_0) | 547 MiB | Para dictados detallados con una descarga menor que Large-v3 |
 | Whisper Large-v3 (Q5_0) | 1,01 GiB | Para grabaciones donde importa más la precisión que la rapidez |
+| Parakeet Ultra (Q8_0) | 706 MiB | Dictado de frases completas en 25 idiomas |
+| Parakeet TDT 0.6B v3 (Q8_0) | 705 MiB | Dictados y reuniones con procesamiento local por CPU o GPU |
+
+El filtro **Compatibles** muestra los modelos que admiten el idioma seleccionado. Los siete funcionan con dictados, archivos y reuniones. Con palabras sueltas como «hola», ambos Parakeet confundieron el idioma en nuestra prueba. Para ese uso, prueba Whisper con **Español** seleccionado.
 
 **Descargar** requiere internet. La aplicación comprueba el tamaño y la suma SHA-256 antes de habilitar el modelo en `.local/`. Puedes seguir dictando con el modelo actual mientras se descarga otro. **Detener** descarta el archivo parcial.
 
@@ -192,13 +196,13 @@ Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo act
 
 #### Aceleración por GPU
 
-TapBeak empieza en **CPU**, también al actualizar. Para probar tu tarjeta gráfica, abre **Ajustes → Reconocimiento**, activa **Aceleración por GPU** y pulsa **Guardar**. Se aplica a Whisper en dictados, archivos, reuniones e instrucciones de voz del asistente. La separación de hablantes usa la CPU. Ollama elige su propio procesador.
+TapBeak empieza en **CPU**, también al actualizar. Para probar tu tarjeta gráfica, abre **Ajustes → Reconocimiento**, activa **Aceleración por GPU** y pulsa **Guardar**. Se aplica a Whisper y Parakeet en dictados, archivos, reuniones e instrucciones de voz del asistente. La separación de hablantes usa la CPU. Ollama elige su propio procesador.
 
-1. Graba una frase y pulsa el nombre del modelo debajo del editor para volver a **Reconocimiento**. Bajo el interruptor verás el procesador y el tiempo del último dictado de la sesión. La medición incluye el arranque de Whisper y cualquier reintento. Excluye la grabación, la redacción con IA y la inserción.
+1. Graba una frase y pulsa el nombre del modelo debajo del editor para volver a **Reconocimiento**. Bajo el interruptor verás el procesador y el tiempo del último dictado de la sesión. La medición incluye el arranque del motor y cualquier reintento. Excluye la grabación, la redacción con IA y la inserción.
 2. Compara **CPU** y **GPU** en tu equipo. El controlador gráfico debe admitir Vulkan. La primera ejecución puede tardar más mientras el controlador prepara la GPU. Según el equipo y la duración de la frase, la GPU puede usar más memoria o tardar más que la CPU.
 3. **CPU de respaldo** indica que la CPU terminó el dictado. Si el proceso de GPU falla o agota su tiempo, TapBeak reintenta una vez con el mismo audio en memoria, modelo e idioma. Si falta un dispositivo compatible o falla el controlador, la aplicación sigue en CPU durante la sesión. Sal desde la bandeja y vuelve a abrir TapBeak para probar de nuevo, o desactiva el interruptor para seguir en CPU.
 
-Desde el proyecto ya preparado, ejecuta `npm run benchmark:gpu` para comparar ambos procesadores con las mismas muestras corta y larga. La prueba usa una voz de Windows en español o inglés, mantiene el micrófono apagado y conserva el audio en memoria. Tras un calentamiento alterna el orden durante tres rondas, mide el tiempo y el pico de RAM del proceso y avisa si las transcripciones difieren. Si Vulkan no está disponible, detiene la comparación para evitar atribuir a la GPU los resultados de la CPU. Con `npm run benchmark:gpu -- -Model small` puedes probar otro modelo instalado.
+Desde el proyecto ya preparado, ejecuta `npm run benchmark:gpu` para comparar ambos procesadores con las mismas muestras corta y larga. La prueba usa una voz de Windows en español o inglés, mantiene el micrófono apagado y conserva el audio en memoria. Tras un calentamiento alterna el orden durante tres rondas, mide el tiempo y el pico de RAM del proceso y avisa si las transcripciones difieren. Si Vulkan no está disponible, detiene la comparación para evitar atribuir a la GPU los resultados de la CPU. Con `npm run benchmark:gpu -- -Model small` puedes probar otro modelo Whisper instalado.
 
 **Medición local con Whisper Base.** Estas son las medianas de tres rondas en Windows 11 x64 con un Ryzen 7 4700U, su Radeon integrada y la voz sintética Microsoft Sabina. La RAM es el pico del conjunto de trabajo de Whisper. No incluye la memoria gráfica dedicada. La carga del equipo varió durante la prueba. El intervalo recoge el tiempo mínimo y máximo de cada serie.
 
@@ -211,7 +215,7 @@ Desde el proyecto ya preparado, ejecuta `npm run benchmark:gpu` para comparar am
 
 ### Diccionario personal
 
-En **Ajustes → Diccionario**, escribe la frase que Whisper suele reconocer y cómo quieres que aparezca. Por ejemplo, cambia «tasa de café» por «taza de café» y «tap beak» por «TapBeak». La primera regla deja intacta la expresión «tasa de interés».
+En **Ajustes → Diccionario**, escribe la frase que TapBeak suele reconocer y cómo quieres que aparezca. Por ejemplo, cambia «tasa de café» por «taza de café» y «tap beak» por «TapBeak». La primera regla deja intacta la expresión «tasa de interés».
 
 <p align="center">
   <img src="../assets/dictionary-es.png" width="460" alt="Reglas del diccionario para TapBeak, taza de café y GitHub" />
@@ -219,11 +223,11 @@ En **Ajustes → Diccionario**, escribe la frase que Whisper suele reconocer y c
 
 Edita los campos directamente, pulsa **Añadir regla** para crear otra o usa la papelera para eliminarla. **Guardar** aplica los cambios a partir del próximo dictado. **Cancelar** los descarta. Puedes guardar hasta 200 reglas en tu perfil local, con 100 caracteres por campo.
 
-El diccionario funciona sin conexión y sin Ollama. Busca palabras y frases completas sin distinguir mayúsculas. Si dos reglas empiezan en el mismo punto, usa la frase más larga. Aplica cada sustitución una sola vez, después de la corrección opcional con IA y antes de escribir en otra aplicación. **Ver original** permite recuperar la transcripción de Whisper dentro de TapBeak. Las reglas no modifican el borrador anterior ni las instrucciones del asistente.
+El diccionario funciona sin conexión y sin Ollama. Busca palabras y frases completas sin distinguir mayúsculas. Si dos reglas empiezan en el mismo punto, usa la frase más larga. Aplica cada sustitución una sola vez, después de la corrección opcional con IA y antes de escribir en otra aplicación. **Ver original** permite recuperar la transcripción original dentro de TapBeak. Las reglas no modifican el borrador anterior ni las instrucciones del asistente.
 
 ### Texto
 
-**Dictado directo** es el modo inicial. Usa Whisper y tu diccionario personal sin llamar a Ollama. El selector que aparece encima de **Grabar** cambia el modo de los próximos dictados y conserva el borrador actual.
+**Dictado directo** es el modo inicial. Usa el modelo de voz elegido y tu diccionario personal sin llamar a Ollama. El selector que aparece encima de **Grabar** cambia el modo de los próximos dictados y conserva el borrador actual.
 
 1. Inicia [Ollama para Windows](https://ollama.com/download/windows) con un modelo de chat local. Para descargar un modelo pequeño, ejecuta `ollama pull qwen2.5:0.5b` en PowerShell con conexión a internet.
 2. Elige **Mensaje breve**, **Correo** o **Formal** encima de **Grabar**. Si aún no has configurado un modelo, TapBeak abre **Ajustes → Texto**. Elige un modelo local, deja **Mejorar texto** activado y pulsa **Guardar**. **Buscar modelos** actualiza la lista.
@@ -317,3 +321,5 @@ Para comprobarlo manualmente, dicta dos veces en el Bloc de notas. La segunda ve
 ## Licencia
 
 El código de TapBeak se distribuye bajo la [licencia MIT](../../LICENSE). El instalador incluye una copia en `TapBeak-LICENSE.txt`. Electron, Chromium, whisper.cpp y el modelo de Whisper conservan sus propios avisos de licencia. Consulta `speakers-LICENSE.txt` y `onnxruntime-NOTICES.txt` en la carpeta de instalación para los componentes de las reuniones, incluidos sherpa-onnx, ONNX Runtime y los dos modelos de voz.
+
+Los pesos opcionales de [Parakeet Ultra de Moondream](https://huggingface.co/moondream/parakeet-ultra) y [Parakeet TDT 0.6B v3 de NVIDIA](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) tienen licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). TapBeak descarga las conversiones a GGUF Q8_0 de [Ultra](https://huggingface.co/handy-computer/parakeet-ultra-gguf) y [v3](https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3). Consulta las licencias del motor en `resources/app/.local/transcribe/licenses/`.

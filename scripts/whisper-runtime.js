@@ -13,7 +13,7 @@ function archive(source, checksum, download) {
   const partial = file + '.part'
   console.log('Downloading ' + path.basename(file))
   try {
-    execFileSync('curl.exe', ['-fL', '--retry', '2', '-o', partial, 'https://github.com/ggml-org/' + source],
+    execFileSync('curl.exe', ['-fL', '--retry', '2', '-o', partial, 'https://github.com/' + source],
       { stdio: 'inherit', windowsHide: true })
     if (digest(partial) !== checksum) throw new Error('Checksum mismatch for ' + path.basename(file))
     fs.renameSync(partial, file)
@@ -24,11 +24,11 @@ function archive(source, checksum, download) {
 }
 
 function installWhisper(directory, { download = false } = {}) {
-  const cpu = archive('whisper.cpp/releases/download/b5907/whisper-bin-x64.zip',
+  const cpu = archive('ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip',
     'ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b', download)
   // These builds share the same ggml headers and Vulkan sources. Update the pair together.
-  // Only the ggml plugin is extracted. Whisper remains the sole speech engine.
-  const vulkan = archive('llama.cpp/releases/download/b12359/llama-b12359-bin-win-vulkan-x64.zip',
+  // Only the matching ggml plugin is extracted for Whisper.
+  const vulkan = archive('ggml-org/llama.cpp/releases/download/b12359/llama-b12359-bin-win-vulkan-x64.zip',
     'e8d18c6e4210cca87e7307c2ea78363ac8d158e4e1397358ec96ab70b53a0d5e', download)
   const gpu = path.join(directory, 'gpu')
   fs.mkdirSync(gpu, { recursive: true })
@@ -37,4 +37,4 @@ function installWhisper(directory, { download = false } = {}) {
   execFileSync('tar.exe', ['-xf', vulkan, '-C', gpu, 'ggml-vulkan.dll'])
 }
 
-module.exports = { installWhisper }
+module.exports = { installWhisper, archive }

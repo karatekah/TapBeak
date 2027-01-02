@@ -128,18 +128,6 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
 .modelTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; }
 .modelTitle strong { font-weight: 600; }
 .modelTitle svg { width: 16px; display: block; }
-.recommended:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #704300;
-  background: #fff1be;
-  border-radius: 5px;
-  padding: 1px 5px;
-}
-.recommended svg { width: 13px; fill: currentColor; }
 .meetings svg { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; fill: none; }
 .modelInfo small {
   color: var(--muted);
@@ -182,6 +170,7 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   color: var(--muted);
 }
 #recognition #modelStatus { padding-block: 5px; margin: 0; }
+#settings:has(#settingsError:not(:empty)) #modelStatus.mismatch { display: none; }
 #models:has(+ #modelStatus:not(:empty)) { height: 66px; min-height: 66px; }
 #models:not(:has(.model:not([hidden]))) { display: none; }
 #models:not(:has(.model:not([hidden]))) + #modelStatus:not(:empty) {

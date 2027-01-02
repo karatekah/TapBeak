@@ -1,14 +1,30 @@
-# TapBeak 1.1.1 para Windows
+# TapBeak 1.1.2 para Windows
 
 [English](../RELEASES.md)
 
-## Buscador de modelos de voz
+## Siete modelos de voz locales
+
+Abre **Ajustes → Reconocimiento**. Elige el idioma, busca un modelo y pulsa **Descargar**. Cuando termine la verificación, selecciona el modelo y pulsa **Guardar**. Se usará para dictados, archivos de audio y vídeo, reuniones e instrucciones de voz.
+
+- La v1.1.2 incorpora Parakeet Ultra y Parakeet TDT 0.6B v3. Admiten 25 idiomas, incluido el español. Ambos funcionan en el equipo con CPU o Vulkan.
+- Los dos Whisper Large-v3 de la v1.1.1 siguen disponibles junto con Tiny, Base y Small. Base sigue incluido y al actualizar se conserva el modelo elegido.
+- En la prueba en español, los cuatro modelos nuevos transcribieron una frase completa. Para palabras sueltas, prueba Whisper con el idioma seleccionado. Ambos Parakeet confundieron «hola» al escucharlo aislado.
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de modelos](README.md#reconocimiento) · [Instalación](README.md#inicio-rápido)
+
+Sal de TapBeak antes de instalar manualmente. Verifica el instalador con su suma SHA-256. La suma tiene firma Ed25519. El ejecutable de Windows carece de certificado Authenticode.
+
+<!-- release-history -->
+
+## TapBeak 1.1.1 para Windows
+
+[English](../RELEASES.md)
+
+### Buscador de modelos de voz
 
 Abre **Ajustes → Reconocimiento** para buscar, filtrar y administrar modelos locales. Whisper Large-v3 Turbo y Large-v3 están disponibles como descargas opcionales en Q5_0. Base sigue incluido y se conserva tu selección anterior.
 
-[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de modelos](../README.md#reconocimiento)
-
-<!-- release-history -->
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de modelos](README.md#reconocimiento)
 
 ## TapBeak 1.1.0 para Windows
 

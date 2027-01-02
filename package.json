@@ -1,13 +1,13 @@
 {
   "name": "tapbeak",
   "productName": "TapBeak",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "main": "src/main.js",
   "scripts": {
     "setup": "install-electron && node scripts/setup.js",
     "dist": "node scripts/build-input.js && node scripts/installer.mjs",
-    "prestart": "node scripts/build-input.js",
+    "prestart": "node scripts/build-input.js && node scripts/transcribe-runtime.js",
     "start": "electron .",
     "test": "node --test",
     "benchmark:gpu": "powershell.exe -NoProfile -NonInteractive -File scripts/benchmark-gpu.ps1",
@@ -23,7 +23,7 @@
     "sherpa-onnx-node": "2.0.4"
   },
   "license": "MIT",
-  "description": "Offline voice typing for Windows with local Whisper dictation and optional Ollama editing.",
+  "description": "Offline voice typing for Windows with local speech models and optional Ollama editing.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/karatekah/TapBeak.git"

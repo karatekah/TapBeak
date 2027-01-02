@@ -24,10 +24,8 @@ export function createRecognition(label) {
     small: label('Higher accuracy', 'Mayor precisión'),
     'large-v3-turbo-q5_0': label('Fast, detailed dictation', 'Dictado rápido y preciso'),
     'large-v3-q5_0': label('Accuracy first', 'Prioriza la precisión'),
-    'parakeet-ultra': label('Precise dictation', 'Dictado preciso'),
-    'parakeet-v3': label('Fast dictation', 'Dictado rápido'),
-    'cohere-nano': label('Lightweight dictation', 'Dictado ligero'),
-    'cohere-2': label('Detailed transcription', 'Transcripción detallada')
+    'parakeet-ultra': label('Detailed · 25 languages', 'Preciso · 25 idiomas'),
+    'parakeet-v3': label('Fast · 25 languages', 'Rápido · 25 idiomas')
   }
   const size = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const modelSize = bytes => bytes >= 2 ** 30
@@ -103,7 +101,7 @@ export function createRecognition(label) {
     const query = searchable(search.value)
     let visible = 0
     for (const [index, model] of models.entries()) {
-      const { id, name, bytes, installed, meetings, recommended, languages } = model
+      const { id, name, bytes, installed, meetings, languages } = model
       let row = list.querySelector('[data-model="' + id + '"]')
       if (!row) {
         row = template.content.firstElementChild.cloneNode(true)
@@ -111,7 +109,6 @@ export function createRecognition(label) {
         row.querySelector('strong').textContent = name
         row.querySelector('progress').setAttribute('aria-label', name)
         row.querySelector('button').addEventListener('click', () => manage(id, name))
-        row.querySelector('.recommended span').textContent = label('Recommended', 'Recomendado')
         const meeting = row.querySelector('.meetings')
         meeting.title = label('Supports meetings', 'Compatible con reuniones')
         meeting.setAttribute('aria-label', meeting.title)
@@ -122,7 +119,6 @@ export function createRecognition(label) {
       const downloading = pending?.id === id
       row.hidden = !downloading && (!matches || !searchable(name).includes(query))
       if (!row.hidden) visible++
-      row.querySelector('.recommended').hidden = !recommended
       row.querySelector('.meetings').hidden = !meetings
       const radio = row.querySelector('input')
       radio.value = id
@@ -140,7 +136,7 @@ export function createRecognition(label) {
         : installed ? label('Remove', 'Eliminar') : label('Download', 'Descargar')
       action.querySelector('span').textContent = verb
       action.title = verb + ' ' + name
-      action.setAttribute('aria-label', recommended ? action.title + ' · ' + label('Recommended', 'Recomendado') : action.title)
+      action.setAttribute('aria-label', action.title)
       action.classList.toggle('remove', installed)
       action.classList.toggle('stop', downloading)
       const progress = row.querySelector('progress')
@@ -155,10 +151,12 @@ export function createRecognition(label) {
         detail.textContent = [hint, modelSize(bytes)].join(' · ')
       }
     }
+    const mismatch = Boolean(incompatible() && visible)
+    status.classList.toggle('mismatch', mismatch)
     if (models.length && !visible) {
       status.textContent = label('No matches. Try a different filter or search.',
         'Sin resultados. Prueba con otro filtro o búsqueda.')
-    } else if (incompatible()) {
+    } else if (mismatch) {
       status.textContent = label('Select a model for this language.', 'Elige un modelo para este idioma.')
     }
   }
@@ -176,7 +174,7 @@ export function createRecognition(label) {
       if (!models.length) status.textContent = label('Checking models…', 'Comprobando modelos…')
       const catalog = await window.dictation.listModels()
       models = catalog.toSorted((a, b) => Number(b.id === active) - Number(a.id === active) ||
-        Number(b.installed) - Number(a.installed) || Number(b.recommended) - Number(a.recommended))
+        Number(b.installed) - Number(a.installed))
       search.placeholder = searchLabel + ' (' + models.length + ')'
       status.textContent = ''
       render()
@@ -210,6 +208,7 @@ export function createRecognition(label) {
     const row = list.querySelector('[data-model="' + id + '"]')
     const focused = row.contains(document.activeElement)
     await refresh()
+    status.classList.remove('mismatch')
     status.textContent = messages[result]
     if (result === 'installed' && focused) row.querySelector('input').focus()
   }
