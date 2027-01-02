@@ -5,14 +5,7 @@ const { Readable } = require('node:stream')
 const { pipeline } = require('node:stream/promises')
 
 const source = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/'
-const models = [
-  { id: 'tiny', bytes: 77691713, sha256: 'be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21' },
-  { id: 'base', bytes: 147951465, sha256: '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe' },
-  { id: 'small', bytes: 487601967, sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b' }
-]
-
-// Language tokens 0–98 in whisper.cpp b5907. These three multilingual
-// vocabularies predate the separate Cantonese token in large-v3.
+// Shared language tokens 0–98 across all five Whisper vocabularies.
 const languages = [
   'auto', 'en', 'zh', 'de', 'es', 'ru', 'ko', 'fr', 'ja', 'pt',
   'tr', 'pl', 'ca', 'nl', 'ar', 'sv', 'it', 'id', 'hi', 'fi',
@@ -26,6 +19,19 @@ const languages = [
   'tl', 'mg', 'as', 'tt', 'haw', 'ln', 'ha', 'ba', 'jw', 'su'
 ]
 
+const models = [
+  { id: 'tiny', name: 'Whisper Tiny', bytes: 77691713,
+    sha256: 'be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21' },
+  { id: 'base', name: 'Whisper Base', bytes: 147951465,
+    sha256: '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe' },
+  { id: 'small', name: 'Whisper Small', bytes: 487601967,
+    sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b' },
+  { id: 'large-v3-turbo-q5_0', name: 'Whisper Large-v3 Turbo', bytes: 574041195,
+    sha256: '394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2' },
+  { id: 'large-v3-q5_0', name: 'Whisper Large-v3', bytes: 1081140203,
+    sha256: 'd75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1' }
+].map(model => ({ engine: 'whisper', languages, ...model }))
+
 function createLibrary(directory, { catalog = models, request = fetch } = {}) {
   const checks = new Map()
   let pending
@@ -38,7 +44,7 @@ function createLibrary(directory, { catalog = models, request = fetch } = {}) {
 
   async function verify({ file, sha256 }) {
     const hash = createHash('sha256')
-    for await (const chunk of fs.createReadStream(file)) hash.update(chunk)
+    for await (const chunk of fs.createReadStream(file, { highWaterMark: 1024 * 1024 })) hash.update(chunk)
     return hash.digest('hex') === sha256
   }
 
@@ -115,8 +121,8 @@ function createLibrary(directory, { catalog = models, request = fetch } = {}) {
   }
 
   function list() {
-    return Promise.all(catalog.map(async ({ id, bytes }) => ({
-      id, bytes, installed: await installed(id)
+    return Promise.all(catalog.map(async ({ id, name, bytes, engine, languages }) => ({
+      id, name, bytes, engine, languages, meetings: true, recommended: false, installed: await installed(id)
     })))
   }
 

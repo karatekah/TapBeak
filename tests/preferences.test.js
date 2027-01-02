@@ -163,7 +163,7 @@ test('existing profiles start with Base and only catalog model IDs persist', t =
   fs.writeFileSync(file, '{"autoInsert":true,"shortcut":"Control+Alt+D"}')
   const settings = openSettings(file, keyboard(), () => {})
   assert.equal(settings.get().model, 'base')
-  for (const model of ['tiny', 'small', 'base']) {
+  for (const model of ['tiny', 'small', 'large-v3-turbo-q5_0', 'large-v3-q5_0', 'base']) {
     settings.save({ ...settings.get(), model })
     assert.equal(readPreferences(file).model, model)
     assert.equal(readPreferences(file).shortcut, 'Control+Alt+D')

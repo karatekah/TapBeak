@@ -61,40 +61,91 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
 #recognition .option small[hidden] { display: none; }
 #lastRecognition { font-variant-numeric: tabular-nums; }
 #recognition:not([hidden]) ~ .actions { padding-top: 10px; }
-#recognition #models { border-top: 0; }
-#modelsTitle {
-  font-size: inherit;
-  font-weight: 600;
-  padding: 6px 0 0;
-  margin: 0;
+#recognition:not([hidden]), #recognition .options {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
 }
-.model {
+.modelTools { display: flex; gap: 8px; padding-block: 7px; }
+#modelsTitle { position: absolute; clip-path: inset(50%); margin: 0; }
+.modelTools label { flex: 1; min-width: 0; position: relative; }
+.modelTools svg {
+  position: absolute;
+  left: 9px;
+  width: 17px;
+  top: calc(50% - 8px);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+#modelSearch {
+  width: 100%;
+  height: 34px;
+  font: inherit;
+  padding: 0 6px 0 31px;
+  color: inherit;
+  border: 1px solid #7a8999;
+  border-radius: 7px;
+}
+#modelSearch::placeholder { color: var(--muted); }
+#recognition #modelFilter { width: auto; }
+#models {
+  flex: auto;
+  height: 106px;
+  min-height: 94px;
+  overflow: auto;
+  scroll-padding-block: 6px;
+  scrollbar-width: thin;
+  margin-inline: -7px;
+}
+.model:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0;
-  gap: 8px;
+  padding: 6px 7px;
+  gap: 6px;
 }
-.model + .model { border-top: 1px solid var(--line); }
+.model:not([hidden]) ~ .model { border-top: 1px solid var(--line); }
+.model:has(:checked) { background: var(--surface); }
 .model label {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .model label:has(:enabled) { cursor: pointer; }
 .model input {
+  flex: none;
   accent-color: var(--accent);
   width: 17px;
   height: 17px;
   margin: 0;
 }
 .model input:checked + .modelInfo strong { color: var(--accent); }
-.modelInfo { flex: 1; }
+.modelInfo { flex: 1; line-height: 1.33; }
+.modelTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; }
+.modelTitle strong { font-weight: 600; }
+.modelTitle svg { width: 16px; display: block; }
+.recommended:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #704300;
+  background: #fff1be;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.recommended svg { width: 13px; fill: currentColor; }
+.meetings svg { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; fill: none; }
 .modelInfo small {
   color: var(--muted);
   display: block;
-  font-size: 13px;
+  font-size: 12px;
+  margin-top: 2px;
 }
 .modelInfo progress {
   width: 100%;
@@ -109,7 +160,11 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   column-gap: 8px;
   font-variant-numeric: tabular-nums;
 }
-.modelInfo strong { grid-column: 1 / -1; }
+.modelInfo .modelTitle { grid-column: 1 / -1; }
+.model button { gap: 5px; stroke-linejoin: round; }
+.model button svg { width: 17px; }
+.model button:not(.stop) .stopIcon, .model button:not(.remove) .removeIcon,
+.model button:is(.stop, .remove) .downloadIcon, .model button.remove span { display: none; }
 .model button, .inUse, #refreshModels {
   font-size: 13px;
   color: var(--accent);
@@ -117,13 +172,23 @@ header { padding-right: calc(100% - env(titlebar-area-width, 100% - 144px) + 6px
   padding: 7px 12px;
   border-radius: 8px;
 }
-.model button.remove { background: none; color: var(--muted); }
+.model button.remove { background: none; color: var(--muted); padding: 8px; }
 .model button:disabled, #refreshModels:disabled { background: var(--quiet); color: var(--muted); }
-.inUse { background: transparent; font-weight: 600; }
+.inUse { background: transparent; font-weight: 600; font-size: 12px; padding: 0 4px; }
+.inUse:has(+ .remove:not([hidden])) { color: var(--muted); font-weight: 400; padding: 0; }
 #modelStatus, #textStatus {
   margin: 8px 0 0;
   font-size: 13px;
   color: var(--muted);
+}
+#recognition #modelStatus { padding-block: 5px; margin: 0; }
+#models:has(+ #modelStatus:not(:empty)) { height: 66px; min-height: 66px; }
+#models:not(:has(.model:not([hidden]))) { display: none; }
+#models:not(:has(.model:not([hidden]))) + #modelStatus:not(:empty) {
+  display: grid;
+  flex: auto;
+  place-items: center;
+  text-align: center;
 }
 #modelStatus:empty, #textStatus:empty { display: none; }
 #textStatus { margin-top: 5px; line-height: 1.35; }
@@ -261,9 +326,14 @@ select:disabled { color: var(--muted); background: var(--surface); }
   .combination { gap: 6px; }
   [role="tab"] { padding-inline: 6px; }
   #settings h1 { font-size: 18px; }
-  .model button, .inUse { padding-inline: 8px; }
+  .modelTools { font-size: 13px; }
   .model label { gap: 7px; }
-  .modelInfo small { font-size: 12px; }
+  .modelTitle { font-size: 13px; }
+  .inUse:has(+ .remove:not([hidden])) { display: none; }
+}
+@media (max-width: 480px) {
+  .model button span { display: none; }
+  .model button { padding: 8px; }
 }
 @media (max-height: 445px) {
   #settings { padding-block: 2px 10px; }
@@ -273,7 +343,8 @@ select:disabled { color: var(--muted); background: var(--surface); }
   .model { padding-block: 4px; }
   #recognition .languageField, #recognition .option { padding-block: 4px; }
   #language { height: 30px; }
-  #modelsTitle { padding-block: 4px 0; }
+  .modelTools { padding-block: 5px; }
+  #modelSearch, #modelFilter { height: 30px; }
   .field { padding: 4px 0 6px; }
   .field label { margin-bottom: 2px; }
   .field select, #resetShortcut { height: 30px; }

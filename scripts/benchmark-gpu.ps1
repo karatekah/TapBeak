@@ -1,5 +1,5 @@
 param(
-  [ValidateSet('tiny', 'base', 'small')][string] $Model = 'base',
+  [ValidateSet('tiny', 'base', 'small', 'large-v3-turbo-q5_0', 'large-v3-q5_0')][string] $Model = 'base',
   [ValidateRange(1, 9)][int] $Runs = 3
 )
 

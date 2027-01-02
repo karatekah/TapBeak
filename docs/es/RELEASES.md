@@ -1,8 +1,20 @@
-# TapBeak 1.1.0 para Windows
+# TapBeak 1.1.1 para Windows
 
 [English](../RELEASES.md)
 
-## Reuniones e identificación de hablantes
+## Buscador de modelos de voz
+
+Abre **Ajustes → Reconocimiento** para buscar, filtrar y administrar modelos locales. Whisper Large-v3 Turbo y Large-v3 están disponibles como descargas opcionales en Q5_0. Base sigue incluido y se conserva tu selección anterior.
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de modelos](../README.md#reconocimiento)
+
+<!-- release-history -->
+
+## TapBeak 1.1.0 para Windows
+
+[English](../RELEASES.md)
+
+### Reuniones e identificación de hablantes
 
 Pulsa **Reunión** para importar un archivo de audio o vídeo o iniciar una grabación con el micrófono. Pide permiso a los participantes antes de grabar. Usa la detección automática o fija un límite de uno a seis hablantes.
 
@@ -10,21 +22,19 @@ Revisa los turnos con sus marcas de tiempo, asigna nombres y corrige las interve
 
 El instalador incluye Whisper y ambos modelos de voz. El procesamiento se realiza en el equipo sin necesidad de una cuenta en la nube. Las referencias de voz solo duran una reunión. TapBeak deja la reunión fuera del historial de dictados y evita escribir en otras aplicaciones. Revisa las etiquetas y los tiempos cuando las voces se parezcan o se solapen.
 
-## Dictado en otras aplicaciones
+### Dictado en otras aplicaciones
 
 Con **Escritura automática** activada, pulsa **Ctrl + Mayús + Espacio** para empezar y otra vez para terminar. Mantén el cursor en el mismo campo. TapBeak ahora pega en editores de chat aunque otro proceso gestione el campo. Tras pulsar **Ctrl + V**, restaura el portapapeles salvo que hayas copiado algo más. La frase también queda en el borrador de TapBeak. Tú decides cuándo enviarla.
 
-## Instalación
+### Instalación
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Guía de instalación](README.md#inicio-rápido) · [Guía de reuniones](README.md#reuniones)
 
 Si activaste las actualizaciones automáticas en la v1.0.6 o posterior, termina tu trabajo y sal cuando la actualización esté lista. Para instalar manualmente, cierra TapBeak y verifica el SHA-256 antes de ejecutar el instalador para Windows 11 x64. La suma de comprobación lleva una firma Ed25519 independiente. El ejecutable carece de certificado Authenticode.
 
-## Validación
+### Validación
 
 Usamos dos voces sintéticas y diez intervenciones conocidas, con frases consecutivas de una misma persona y un cambio en el orden de los hablantes entre bloques. Comparamos las etiquetas con la referencia, editamos nombres y turnos, probamos la cancelación y volvimos a usar el micrófono.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.7 para Windows
 

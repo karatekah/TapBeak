@@ -4,7 +4,23 @@ const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 const { createHash } = require('node:crypto')
-const { createLibrary } = require('../src/models')
+const { createLibrary, models: catalog } = require('../src/models')
+
+test('the catalog exposes verified multilingual choices without exposing download locations', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'speech-catalog-'))
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+  const list = await createLibrary(directory).list()
+  assert.deepEqual(list.filter(m => m.engine === 'whisper').map(m => m.id),
+    ['tiny', 'base', 'small', 'large-v3-turbo-q5_0', 'large-v3-q5_0'])
+  assert.equal(new Set(list.map(m => m.id)).size, list.length)
+  for (const item of list) {
+    assert.equal(item.installed, false)
+    assert.ok(item.name && item.bytes > 0 && item.meetings)
+    assert.ok(['es', 'en', 'auto'].every(code => item.languages.includes(code)))
+    assert.match(catalog.find(model => model.id === item.id).sha256, /^[a-f0-9]{64}$/)
+    assert.ok(!('url' in item) && !('sha256' in item))
+  }
+})
 
 function library(t, request) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'speech-models-'))

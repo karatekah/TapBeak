@@ -326,18 +326,25 @@
             <label for="language" id="languageLabel"></label>
             <select id="language"></select>
           </div>
-            <label class="option" for="useGpu">
-              <span>
-                <strong id="gpuTitle"></strong>
-                <small id="gpuHelp"></small>
-                <small id="lastRecognition" hidden></small>
-              </span>
-              <input type="checkbox" role="switch" id="useGpu" aria-labelledby="gpuTitle" aria-describedby="gpuHelp lastRecognition">
+          <div class="modelTools">
+            <h2 id="modelsTitle"></h2>
+            <label for="modelSearch">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+              <input id="modelSearch" type="search" autocomplete="off" spellcheck="false" aria-controls="models">
             </label>
-          <h2 id="modelsTitle"></h2>
+            <select id="modelFilter" aria-controls="models"></select>
+          </div>
           <div id="models" role="group" aria-labelledby="modelsTitle"></div>
+          <p id="modelStatus" role="status"></p>
+          <label class="option" for="useGpu">
+            <span>
+              <strong id="gpuTitle"></strong>
+              <small id="gpuHelp"></small>
+              <small id="lastRecognition" hidden></small>
+            </span>
+            <input type="checkbox" role="switch" id="useGpu" aria-labelledby="gpuTitle" aria-describedby="gpuHelp lastRecognition">
+          </label>
         </div>
-        <p id="modelStatus" role="status"></p>
       </div>
       <div class="options" id="textSettings" role="tabpanel" aria-labelledby="textTab" hidden>
         <label class="option">
@@ -403,13 +410,29 @@
           <label>
             <input type="radio" name="model">
             <span class="modelInfo">
-              <strong></strong>
+              <span class="modelTitle">
+                <strong></strong>
+                <span class="meetings" role="img" hidden>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><path d="M1.5 20v-1.5a6.5 5 0 0 1 13 0V20M15 5a3.5 3.5 0 0 1 0 6.5m2 2.5c3 0 5.5 2 5.5 5v1"/></svg>
+                </span>
+                <span class="recommended" hidden>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.2 5 1.3 7.1L12 18l-6.1 3.5 1.3-7.1-5.2-5 7-.9Z"/></svg>
+                  <span></span>
+                </span>
+              </span>
               <small></small>
               <progress max="100" hidden></progress>
             </span>
           </label>
           <span class="inUse" hidden></span>
-          <button type="button"></button>
+          <button type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path class="downloadIcon" d="M12 3v11m-5-5 5 5 5-5M4 15v5h16v-5"/>
+              <path class="removeIcon" d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/>
+              <path class="stopIcon" d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+            <span></span>
+          </button>
         </div>
       </template>
       <p id="settingsError" role="alert"></p>

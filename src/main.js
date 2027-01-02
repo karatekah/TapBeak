@@ -1,7 +1,7 @@
 const { app, BrowserWindow, clipboard, globalShortcut, Menu, safeStorage, screen } = require('electron')
 const path = require('node:path')
 const { checkRecognition, transcribe } = require('./transcriber')
-const { library, languages } = require('./models')
+const { library, languages, models } = require('./models')
 const { openInput } = require('./windows')
 const { createDictation } = require('./dictation')
 const { openHistory, historyLimit } = require('./history')
@@ -163,6 +163,7 @@ async function start() {
   const setTray = attachTray(window)
   setTray(settings.get().closeToTray)
   page.ipc.handle('settings:get', () => ({ ...settings.get(), modifiers, keys, languages, historyLimit,
+    modelName: models.find(item => item.id === settings.get().model).name,
     packaged: app.isPackaged, configure: app.isPackaged && process.argv.includes('--configure') }))
   page.ipc.handle('history:enable', async (_, enabled) => {
     if (enabled && !await safeStorage.isAsyncEncryptionAvailable()) {

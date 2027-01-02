@@ -190,7 +190,14 @@ export function createSettings(label, onShortcut) {
     if (!panel.hidden && event.key === 'Escape' && !event.isComposing && !document.querySelector('dialog[open]')) cancel.click()
   })
   save.addEventListener('click', () => saveChanges(false))
+  function reportLanguage() {
+    showTab(tabs[1])
+    error.textContent = label('Choose a compatible model or change the language.',
+      'Elige un modelo compatible o cambia de idioma.')
+    document.querySelector('#language').focus()
+  }
   async function saveChanges(skip) {
+    if (!skip && recognition.incompatible()) return reportLanguage()
     const rules = dictionary.read()
     if (rules.error) {
       showTab(document.querySelector('#dictionaryTab'))
@@ -242,6 +249,7 @@ export function createSettings(label, onShortcut) {
           'Descarga el modelo o elige uno instalado.')
         return
       }
+      if (saved?.error === 'language') return reportLanguage()
       if (!saved) {
         showTab(tabs[0])
         error.textContent = label('Shortcut unavailable. Choose another combination.',

@@ -176,15 +176,17 @@ Open **Settings → Recognition** or click the model and language below the edit
   <img src="docs/assets/recognition.png" width="460" alt="Recognition settings showing GPU acceleration, last dictation time and Whisper Base" />
 </p>
 
-Select an installed model and press **Save**. The next recording uses your new settings.
+Since v1.1.1 you can search by name and filter by language, installed models or meeting support. Select an installed model and press **Save**. The next recording uses your new settings.
 
 | Model | Download size | Best for |
 | --- | ---: | --- |
 | Tiny | 74 MiB | Faster transcription on modest hardware |
 | Base (default) | 141 MiB | A balance of speed and accuracy |
 | Small | 465 MiB | Higher accuracy when you can spare more CPU time and memory |
+| Whisper Large-v3 Turbo (Q5_0) | 547 MiB | Detailed dictation with a smaller download than Large-v3 |
+| Whisper Large-v3 (Q5_0) | 1.01 GiB | Longer recordings when accuracy matters more than latency |
 
-**Download** requires an internet connection. The app checks the size and SHA-256 checksum before making the model available in `.local/`. You can keep dictating with the current model during a download. **Stop download** discards the partial file.
+**Download** requires an internet connection. The app checks the size and SHA-256 checksum before making the model available in `.local/`. You can keep dictating with the current model during a download. **Stop** discards the partial file.
 
 To reclaim disk space, select **Remove** and confirm. To remove the active model, save a different one first. Closing Settings with **Cancel** discards preference changes. Downloads and removals take effect immediately.
 

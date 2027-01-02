@@ -1,8 +1,20 @@
-# TapBeak 1.1.0 for Windows
+# TapBeak 1.1.1 for Windows
 
 [Español](es/RELEASES.md)
 
-## Meetings and speaker labels
+## Search speech models
+
+Open **Settings → Recognition** to search, filter and manage local models. Whisper Large-v3 Turbo and Large-v3 are available as optional Q5_0 downloads. Base remains included and your previous selection stays in use.
+
+[GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Model guide](../README.md#recognition)
+
+<!-- release-history -->
+
+## TapBeak 1.1.0 for Windows
+
+[Español](es/RELEASES.md)
+
+### Meetings and speaker labels
 
 Select **Meeting** to import an audio or video file or start recording with your microphone. Ask everyone for permission before recording. Use automatic speaker detection or set a limit of one to six speakers.
 
@@ -10,21 +22,19 @@ Review the timed turns, give each speaker a name and correct individual lines. *
 
 Whisper and both speaker models are included. Processing runs locally, without a cloud account. Voice references last for one meeting. TapBeak leaves the meeting out of dictation history and keeps it out of other apps. Check the labels and times when speakers overlap or sound similar.
 
-## Dictation in other apps
+### Dictation in other apps
 
 With **Automatic insertion** on, press **Ctrl + Shift + Space** to start and again to stop. Keep the same field focused. TapBeak now pastes into chat editors even when another process hosts the field. It restores the clipboard after **Ctrl + V** unless you copied something else. The phrase stays in your TapBeak draft too. You decide when to send it.
 
-## Installation
+### Installation
 
 [GitHub Releases](https://github.com/karatekah/TapBeak/releases/latest) · [Installation guide](../README.md#quick-start) · [Meeting guide](../README.md#meetings)
 
 If you enabled automatic updates in v1.0.6 or later, finish your work and quit when the update is ready. For a manual installation, quit TapBeak and verify the SHA-256 before opening the Windows 11 x64 installer. The checksum has a separate Ed25519 signature. The executable has no Authenticode certificate.
 
-## Validation
+### Validation
 
 We used two synthetic voices and ten known utterances, including consecutive turns from one speaker and a change of speaking order across recognition windows. We checked the speaker labels against the reference, edited names and individual turns, and tested cancellation and microphone reuse.
-
-<!-- release-history -->
 
 ## TapBeak 1.0.7 for Windows
 

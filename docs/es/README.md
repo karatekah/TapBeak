@@ -176,15 +176,17 @@ Abre **Ajustes → Reconocimiento** o pulsa el modelo y el idioma debajo del edi
   <img src="../assets/recognition-es.png" width="460" alt="Reconocimiento con GPU activada, tiempo del último dictado y Whisper Base seleccionado" />
 </p>
 
-Elige un modelo instalado y pulsa **Guardar**. El próximo dictado usará los nuevos ajustes.
+Desde la v1.1.1 puedes buscar por nombre y filtrar por idioma, modelos instalados o compatibilidad con reuniones. Elige un modelo instalado y pulsa **Guardar**. El próximo dictado usará los nuevos ajustes.
 
 | Modelo | Descarga | Cuándo elegirlo |
 | --- | ---: | --- |
 | Tiny | 74 MiB | Para transcribir más rápido en equipos modestos |
 | Base (predeterminado) | 141 MiB | Para equilibrar velocidad y precisión |
 | Small | 465 MiB | Para priorizar la precisión si dispones de más CPU y memoria |
+| Whisper Large-v3 Turbo (Q5_0) | 547 MiB | Para dictados detallados con una descarga menor que Large-v3 |
+| Whisper Large-v3 (Q5_0) | 1,01 GiB | Para grabaciones donde importa más la precisión que la rapidez |
 
-**Descargar** requiere internet. La aplicación comprueba el tamaño y la suma SHA-256 antes de habilitar el modelo en `.local/`. Puedes seguir dictando con el modelo actual mientras se descarga otro. **Detener descarga** descarta el archivo parcial.
+**Descargar** requiere internet. La aplicación comprueba el tamaño y la suma SHA-256 antes de habilitar el modelo en `.local/`. Puedes seguir dictando con el modelo actual mientras se descarga otro. **Detener** descarta el archivo parcial.
 
 Para liberar espacio, pulsa **Eliminar** y confirma. Para eliminar el modelo actual, guarda otro primero. Al cerrar Ajustes con **Cancelar** descartas los cambios de preferencias. Las descargas y eliminaciones se aplican de inmediato.
 
